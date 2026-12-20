@@ -209,6 +209,47 @@
       line-height: 1.4;
     }
 
+    /* Store Info Footer below Loyalty Card */
+    .store-info {
+      margin-top: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 3px dashed var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 12px rgba(30, 25, 21, 0.04);
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+    .store-info-title {
+      margin: 0 0 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--orange-dark);
+    }
+    .info-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .info-row:last-child { margin-bottom: 0; }
+    .info-label {
+      min-width: 82px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .info-value {
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .info-value a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line);
+    }
+
     /* Modal Sheet */
     .backdrop {
       position: fixed;
@@ -366,154 +407,23 @@
       </div>
       <p class="note">Naka-save sa browser ng phone na ito. I-Add to Home Screen para hindi mawala ang progress.</p>
     </section>
-  </main>
 
-  <div class="backdrop" id="backdrop" onclick="backdropClose(event)">
-    <div class="sheet" role="dialog" aria-modal="true">
-      <div class="sheet-head">
-        <h2 id="sheetTitle">Menu</h2>
-        <button class="close-btn" type="button" onclick="closeSheet()">Close</button>
+    <footer class="store-info" aria-label="Store details">
+      <p class="store-info-title">Store Info</p>
+      <div class="info-row">
+        <span class="info-label">Address:</span>
+        <span class="info-value">Lucena Diversion Road Gulang-Gulang (near Beneli Motorshop &amp; Gulang-Gulang Elem School &amp; Raquel Pawnshop)</span>
       </div>
-      <div id="sheetBody"></div>
-    </div>
-  </div>
-
-  <script>
-    const STAFF_PIN = '0608';
-    const MAX_STAMPS = 10;
-    const KEY = 'dc_stamps_v1';
-    let stamps = Number(localStorage.getItem(KEY) || 0);
-
-    const MENU = {
-      'Meals': [
-        { name: 'Tapa Meal', desc: 'Served with garlic rice & egg', price: '₱—' },
-        { name: 'Siomai Rice', desc: 'Steamed siomai + savory sauce', price: '₱—' }
-      ],
-      'Snacks': [
-        { name: 'Cheesy Cheesesticks', desc: 'Crispy golden wrap', price: '₱—' },
-        { name: 'Fries & Burgers', desc: 'Counter favorites', price: '₱—' },
-        { name: 'Bopis Rolls', desc: 'Savory bite-sized roll', price: '₱—' }
-      ],
-      'Drinks': [
-        { name: 'Whipped-Cream Coffee', desc: 'Iced / hot cafe pick', price: '₱—' },
-        { name: 'Buko Shake / Juice', desc: 'Fresh & cold', price: '₱—' },
-        { name: 'Green Apple Fruit Tea', desc: 'Refreshing cooler', price: '₱—' }
-      ]
-    };
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
-    }
-
-    function openSheet(title, html) {
-      document.getElementById('sheetTitle').textContent = title;
-      document.getElementById('sheetBody').innerHTML = html;
-      document.getElementById('backdrop').classList.add('open');
-    }
-    function closeSheet() {
-      document.getElementById('backdrop').classList.remove('open');
-    }
-    function backdropClose(e) {
-      if (e.target.id === 'backdrop') closeSheet();
-    }
-
-    function openMenu(activeCat = 'Meals') {
-      const cats = Object.keys(MENU);
-      const tabsHtml = cats.map(c =>
-        `<button class="tab ${c === activeCat ? 'active' : ''}" type="button" onclick="openMenu('${c}')">${c}</button>`
-      ).join('');
-      const rowsHtml = MENU[activeCat].map(item =>
-        `<div class="menu-row"><div><strong>${item.name}</strong><small>${item.desc}</small></div><div class="price">${item.price}</div></div>`
-      ).join('');
-      openSheet('Daily.Cravings Menu', `<div class="tabs">${tabsHtml}</div><div>${rowsHtml}</div>`);
-    }
-
-    function openWifi() {
-      openSheet(
-        'Counter Wi-Fi',
-        `<p style="margin:12px 0 6px; font-weight:700;">Ask staff at counter</p>
-         <p style="margin:0; color:var(--muted); font-size:0.86rem; line-height:1.45;">
-           For security and smooth connection, our crew shares the current Wi-Fi access directly upon request.
-         </p>`
-      );
-    }
-
-    function launchConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const colors = ['#f26a13', '#ffd166', '#ffffff', '#ff9f1c', '#2ec4b6'];
-      const pieces = Array.from({ length: 90 }, () => ({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * 140,
-        w: 6 + Math.random() * 6,
-        h: 4 + Math.random() * 6,
-        vy: 2.5 + Math.random() * 4,
-        vx: (Math.random() - 0.5) * 3,
-        rot: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 0.22,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      }));
-      let frames = 0;
-      function tick() {
-        frames += 1;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (const p of pieces) {
-          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-          ctx.save();
-          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          ctx.restore();
-        }
-        if (frames < 135) requestAnimationFrame(tick);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      tick();
-    }
-
-    function render(justCompleted = false) {
-      stamps = Math.max(0, Math.min(MAX_STAMPS, stamps));
-      localStorage.setItem(KEY, String(stamps));
-      document.getElementById('countText').textContent = `${stamps} / ${MAX_STAMPS}`;
-      const box = document.getElementById('stampsBox');
-      box.innerHTML = '';
-      for (let i = 1; i <= MAX_STAMPS; i++) {
-        const el = document.createElement('div');
-        el.className = 'stamp' + (i <= stamps ? ' done' : '');
-        el.textContent = i === MAX_STAMPS ? 'FREE' : String(i);
-        box.appendChild(el);
-      }
-      const isComplete = stamps >= MAX_STAMPS;
-      document.getElementById('loyaltyCard').classList.toggle('complete', isComplete);
-      document.getElementById('congratsBanner').classList.toggle('show', isComplete);
-      if (isComplete && justCompleted) launchConfetti();
-    }
-
-    function addStamp() {
-      const pin = prompt('Enter Staff PIN:');
-      if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
-      if (stamps >= MAX_STAMPS) return showToast('10/10 na! Ready to claim.');
-      stamps += 1;
-      render(stamps === MAX_STAMPS);
-      showToast(stamps === MAX_STAMPS ? '10/10 complete!' : `Stamp added (${stamps}/10)`);
-    }
-
-    function claimReward() {
-      const pin = prompt('Enter Staff PIN to claim:');
-      if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
-      if (stamps < MAX_STAMPS) return showToast(`Kulang pa ng ${MAX_STAMPS - stamps} stamp.`);
-      stamps = 0;
-      render(false);
-      showToast('Reward claimed! Reset to 0/10.');
-    }
-
-    render(false);
-  </script>
-</body>
-</html>
+      <div class="info-row">
+        <span class="info-label">FB Page:</span>
+        <span class="info-value">Daily.Cravings</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">IG:</span>
+        <span class="info-value"><a href="https://instagram.com/daily.cravings_lc" target="_blank" rel="noopener">daily.cravings_lc</a></span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Contact No:</span>
+        <span class="info-value"><a href="tel:09760803975">09760803975</a></span>
+      </div>
+    </footer>
