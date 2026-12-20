@@ -1,519 +1,446 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="tl">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily.Cravings</title>
+  <title>Daily Cravings — QR Hub</title>
   <style>
     :root {
       --bg: #f6f1ea;
-      --paper: #ffffff;
-      --ink: #1e1915;
-      --muted: #6e645b;
-      --line: #e4d6c5;
-      --orange: #f26a13;
-      --orange-dark: #c44f05;
-      --orange-soft: #fff2e8;
+      --card: #ffffff;
+      --primary: #145347;
+      --accent: #c62828;
+      --orange: #f97316;
+      --text: #1f2421;
+      --muted: #66706b;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 85% 0%, rgba(242, 106, 19, 0.14), transparent 44%),
-        repeating-linear-gradient(
-          0deg,
-          transparent,
-          transparent 31px,
-          rgba(29, 25, 21, 0.022) 32px
-        ),
-        var(--bg);
-      padding: 18px 14px 44px;
-    }
-    .wrap { max-width: 440px; margin: 0 auto; }
-
-    /* Header */
-    .header {
+      background: var(--bg);
+      color: var(--text);
       display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-left: 5px solid var(--orange);
-      border-radius: 14px;
-      box-shadow: 0 8px 20px rgba(30, 25, 21, 0.06);
+      justify-content: center;
+      padding: 16px;
     }
-    .logo {
-      width: 58px;
-      height: 58px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1px solid var(--line);
-      background: var(--orange-soft);
-      flex: 0 0 auto;
+    .phone {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.12);
     }
-    .brand-title {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .brand-meta {
-      margin: 3px 0 0;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-    .tag {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      background: var(--orange-soft);
-      color: var(--orange-dark);
-      border: 1px solid rgba(242, 106, 19, 0.25);
-    }
-
-    /* 4 Tiles */
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .tile {
-      text-align: left;
-      text-decoration: none;
-      color: inherit;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(30, 25, 21, 0.04);
-      transition: transform 0.14s ease, border-color 0.14s ease;
-      position: relative;
-    }
-    .tile:active { transform: scale(0.97); }
-    .tile-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-size: 0.85rem;
-      font-weight: 800;
-      background: var(--orange-soft);
-      color: var(--orange-dark);
-    }
-    .arrow { color: var(--muted); font-size: 0.9rem; }
-    .tile strong { display: block; font-size: 0.98rem; }
-    .tile span { font-size: 0.8rem; color: var(--muted); }
-
-    /* Loyalty Card */
-    .card {
-      margin-top: 14px;
-      background: linear-gradient(155deg, #ff7d26 0%, var(--orange) 58%, var(--orange-dark) 100%);
+    .banner {
+      background: var(--primary);
       color: #fff;
       border-radius: 18px;
       padding: 16px;
-      box-shadow: 0 14px 28px rgba(196, 79, 5, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-    }
-    .card.complete {
-      box-shadow: 0 0 0 3px #ffe082, 0 16px 32px rgba(196, 79, 5, 0.36);
-      animation: cardFloat 1.5s ease-in-out infinite alternate;
-    }
-    @keyframes cardFloat {
-      from { transform: translateY(0); }
-      to { transform: translateY(-3px); }
-    }
-    .congrats {
-      display: none;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #fff7d6;
-      color: #5b3400;
-      font-size: 0.84rem;
-      font-weight: 800;
-      border: 1px solid #f5cf63;
-    }
-    .congrats.show { display: block; }
-    .card-top {
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
+      align-items: center;
+      gap: 12px;
     }
-    .stamps {
+    .logo {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: #f59e0b;
+      color: #fff;
+      display: grid; place-items: center;
+      font-size: 24px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .banner h1 { margin: 0; font-size: 18px; }
+    .banner p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+
+    .grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-    .stamp {
-      height: 44px;
-      border-radius: 11px;
-      border: 1.5px dashed rgba(255, 255, 255, 0.72);
-      background: rgba(255, 255, 255, 0.14);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.86rem;
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-    .stamp.done {
-      background: #fff;
-      color: var(--orange-dark);
-      border-style: solid;
-      border-color: #fff;
-      animation: stampPop 0.28s ease;
-    }
-    @keyframes stampPop {
-      0% { transform: scale(0.75); }
-      70% { transform: scale(1.12); }
-      100% { transform: scale(1); }
-    }
-    .actions {
-      display: flex;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
       margin-top: 14px;
     }
-    .btn {
-      flex: 1;
-      border: 0;
-      border-radius: 11px;
-      padding: 11px 12px;
-      font-weight: 800;
+    .tile {
+      background: #faf9f7;
+      border: 1px solid #ece7df;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
       cursor: pointer;
       transition: transform 0.12s ease;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: #fff; color: var(--orange-dark); }
-    .btn-ghost { background: rgba(0, 0, 0, 0.2); color: #fff; }
-    .note {
-      margin-top: 10px;
-      font-size: 0.77rem;
-      color: rgba(255, 255, 255, 0.92);
-      line-height: 1.4;
+    .tile:active { transform: scale(0.98); }
+    .icon-box {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      display: grid; place-items: center;
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #fff;
     }
+    .tile-title { font-weight: 700; font-size: 15px; }
+    .tile-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* Modal Sheet */
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 15, 11, 0.52);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-      z-index: 40;
+    /* Wallet-style Stamp Card */
+    .wallet-card {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.25);
     }
-    .backdrop.open { display: flex; }
-    .sheet {
-      width: 100%;
-      max-width: 440px;
-      max-height: 82vh;
-      overflow: auto;
-      background: var(--paper);
-      border-radius: 18px 18px 14px 14px;
-      border: 1px solid var(--line);
-      padding: 16px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.25);
-    }
-    .sheet-head {
+    .wallet-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
     }
-    .sheet-head h2 { margin: 0; font-size: 1.08rem; }
-    .close-btn {
-      border: 1px solid var(--line);
-      background: var(--bg);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-weight: 700;
-      cursor: pointer;
+    .wallet-brand { display: flex; align-items: center; gap: 8px; }
+    .wallet-brand .mini-logo {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #fff; color: #ea580c;
+      display: grid; place-items: center; font-size: 14px;
     }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin: 12px 0;
-      flex-wrap: wrap;
+    .wallet-brand strong { font-size: 14px; display: block; line-height: 1.1; }
+    .wallet-brand small { font-size: 10px; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.5px; }
+    .count { font-weight: 800; font-size: 20px; }
+
+    .stamps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
     }
-    .tab {
-      border: 1px solid var(--line);
-      background: var(--bg);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
+    .stamp {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      background: rgba(255,255,255,0.22);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      color: rgba(255,255,255,0.85);
     }
-    .tab.active {
-      background: var(--orange);
-      color: #fff;
-      border-color: var(--orange);
+    .stamp.filled {
+      background: #ffffff;
+      color: #ea580c;
+      border: none;
     }
-    .menu-row {
+    .stamp.gift {
+      background: rgba(255,255,255,0.18);
+      border: 1.5px dashed #fff;
+    }
+
+    .wallet-bottom {
       display: flex;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--line);
+      align-items: flex-end;
+      border-top: 1px solid rgba(255,255,255,0.25);
+      padding-top: 12px;
     }
-    .menu-row strong { display: block; font-size: 0.92rem; }
-    .menu-row small { color: var(--muted); font-size: 0.79rem; }
-    .price { font-weight: 800; color: var(--orange-dark); white-space: nowrap; }
+    .wallet-bottom small { font-size: 10px; opacity: 0.85; text-transform: uppercase; display: block; }
+    .wallet-bottom strong { font-size: 13px; }
 
-    /* Toast */
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%) translateY(20px);
-      background: #1e1915;
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button.btn, a.btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
       font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 60;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #d5d9d6; color: var(--text); }
 
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 55;
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px; padding: 18px;
+      width: 100%; max-width: 380px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal h3 { margin: 0 0 10px; color: var(--accent); }
+    .modal-body {
+      overflow-y: auto;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 14px;
+      padding-right: 4px;
+    }
+    .menu-cat {
+      font-weight: 800; font-size: 13px; text-transform: uppercase;
+      color: var(--primary); margin: 12px 0 6px;
+      border-bottom: 2px solid #e6edea; padding-bottom: 3px;
+    }
+    .menu-cat:first-child { margin-top: 0; }
+    .menu-row {
+      display: flex; justify-content: space-between;
+      padding: 4px 0; border-bottom: 1px dashed #ece7df;
+    }
+    .menu-row span:last-child { font-weight: 700; color: var(--accent); }
+    .menu-note { font-size: 11px; color: var(--muted); margin: 4px 0 8px; }
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 14px;
     }
   </style>
 </head>
 <body>
-  <canvas id="confettiCanvas"></canvas>
-  <div class="toast" id="toast"></div>
-
-  <main class="wrap">
-    <header class="header">
-      <img class="logo" src="./logo.png" alt="Daily.Cravings logo" />
+  <div class="phone">
+    <div class="banner">
+      <div class="logo">☕</div>
       <div>
-        <h1 class="brand-title">Daily.Cravings</h1>
-        <p class="brand-meta">Food &amp; Cafe · Open 3pm–2am</p>
-        <span class="tag">Lucena Counter Hub</span>
+        <h1>Daily Cravings</h1>
+        <p>Food &amp; Cafe • Walang app, walang download</p>
       </div>
-    </header>
+    </div>
 
-    <section class="grid" aria-label="Quick links">
-      <button class="tile" type="button" onclick="openMenu()">
-        <div class="tile-top"><span class="badge">M</span><span class="arrow">↗</span></div>
-        <strong>Menu</strong>
-        <span>Meals, snacks &amp; drinks</span>
+    <div class="grid">
+      <button class="tile" onclick="openMenuModal()">
+        <div class="icon-box" style="background:#ea580c;">📖</div>
+        <div class="tile-title">Menu</div>
+        <div class="tile-sub">Kape • Silog • Fries</div>
       </button>
 
-      <button class="tile" type="button" onclick="openWifi()">
-        <div class="tile-top"><span class="badge">W</span><span class="arrow">↗</span></div>
-        <strong>Wi-Fi</strong>
-        <span>Ask staff at counter</span>
+      <button class="tile" onclick="openWifiModal()">
+        <div class="icon-box" style="background:#2563eb;">📶</div>
+        <div class="tile-title">Wi-Fi</div>
+        <div class="tile-sub">Ask staff at counter</div>
       </button>
 
-      <a class="tile" href="https://g.page/r/PASTE_YOUR_REVIEW_LINK/review" target="_blank" rel="noopener">
-        <div class="tile-top"><span class="badge">★</span><span class="arrow">↗</span></div>
-        <strong>Reviews</strong>
-        <span>Google rating &amp; notes</span>
-      </a>
-
-      <button class="tile" type="button" onclick="document.getElementById('loyaltyCard').scrollIntoView({ behavior: 'smooth' })">
-        <div class="tile-top"><span class="badge">DC</span><span class="arrow">↓</span></div>
-        <strong>Suki Card</strong>
-        <span>10 stamps = 1 freebie</span>
+      <button class="tile" onclick="openReviewModal()">
+        <div class="icon-box" style="background:#d97706;">⭐</div>
+        <div class="tile-title">Reviews</div>
+        <div class="tile-sub">★★★★★ Google</div>
       </button>
-    </section>
 
-    <section class="card" id="loyaltyCard">
-      <div class="congrats" id="congratsBanner">
-        Congrats! Kumpleto na ang 10/10 stamps—ready nang i-claim sa counter.
-      </div>
-      <div class="card-top">
-        <div>
-          <div style="font-size:0.74rem; opacity:0.9; letter-spacing:0.06em;">LOYALTY CARD</div>
-          <div style="font-weight:800;">Daily.Cravings Stamps</div>
+      <button class="tile" onclick="document.getElementById('rewardsSection').scrollIntoView({behavior:'smooth'})">
+        <div class="icon-box" style="background:#059669;">🎁</div>
+        <div class="tile-title">Rewards</div>
+        <div class="tile-sub">10th stamp freebie</div>
+      </button>
+    </div>
+
+    <div class="wallet-card" id="rewardsSection">
+      <div class="wallet-top">
+        <div class="wallet-brand">
+          <div class="mini-logo">☕</div>
+          <div>
+            <strong>Daily Cravings</strong>
+            <small>Stamp Card</small>
+          </div>
         </div>
-        <div id="countText" style="font-weight:800;">0 / 10</div>
+        <span class="count" id="stampCount">0/10</span>
       </div>
-      <div class="stamps" id="stampsBox"></div>
-      <div class="actions">
-        <button class="btn btn-primary" type="button" onclick="addStamp()">+ Staff Stamp</button>
-        <button class="btn btn-ghost" type="button" onclick="claimReward()">Claim</button>
-      </div>
-      <p class="note">Naka-save sa browser ng phone na ito. I-Add to Home Screen para hindi mawala ang progress.</p>
-    </section>
-  </main>
 
-  <div class="backdrop" id="backdrop" onclick="backdropClose(event)">
-    <div class="sheet" role="dialog" aria-modal="true">
-      <div class="sheet-head">
-        <h2 id="sheetTitle">Menu</h2>
-        <button class="close-btn" type="button" onclick="closeSheet()">Close</button>
+      <div class="stamps" id="stampsGrid"></div>
+
+      <div class="wallet-bottom">
+        <div>
+          <small>Reward</small>
+          <strong>Libreng Kape / Silog</strong>
+        </div>
+        <div style="text-align:right;">
+          <small>Customer</small>
+          <strong>Suki Card</strong>
+        </div>
       </div>
-      <div id="sheetBody"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="staffAddStamp()">+ Staff Stamp</button>
+      <button class="btn btn-outline" onclick="staffClaim()">Claim Reward</button>
+    </div>
+
+    <div class="footer-note">Address • Oras • Contact<br/>Daily Cravings Food &amp; Cafe • Lucena City</div>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 id="modalTitle"></h3>
+      <div class="modal-body" id="modalBody"></div>
+      <div id="modalActions" style="display:flex; gap:8px;">
+        <button class="btn btn-primary" style="width:100%;" onclick="hideModal()">Close</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const STAFF_PIN = '0608';
+    // ====== I-EDIT MO DITO ======
+    const STAFF_PIN = '1234'; // Palitan ng sarili mong sikretong PIN
+    const GOOGLE_REVIEW_URL = 'https://g.page/r/PASTE_YOUR_REVIEW_LINK/review';
     const MAX_STAMPS = 10;
-    const KEY = 'dc_stamps_v1';
-    let stamps = Number(localStorage.getItem(KEY) || 0);
+    // ============================
 
-    const MENU = {
-      'Meals': [
-        { name: 'Tapa Meal', desc: 'Served with garlic rice & egg', price: '₱—' },
-        { name: 'Siomai Rice', desc: 'Steamed siomai + savory sauce', price: '₱—' }
-      ],
-      'Snacks': [
-        { name: 'Cheesy Cheesesticks', desc: 'Crispy golden wrap', price: '₱—' },
-        { name: 'Fries & Burgers', desc: 'Counter favorites', price: '₱—' },
-        { name: 'Bopis Rolls', desc: 'Savory bite-sized roll', price: '₱—' }
-      ],
-      'Drinks': [
-        { name: 'Whipped-Cream Coffee', desc: 'Iced / hot cafe pick', price: '₱—' },
-        { name: 'Buko Shake / Juice', desc: 'Fresh & cold', price: '₱—' },
-        { name: 'Green Apple Fruit Tea', desc: 'Refreshing cooler', price: '₱—' }
-      ]
-    };
+    let stamps = Number(localStorage.getItem('dc_stamps')) || 0;
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
-    }
-
-    function openSheet(title, html) {
-      document.getElementById('sheetTitle').textContent = title;
-      document.getElementById('sheetBody').innerHTML = html;
-      document.getElementById('backdrop').classList.add('open');
-    }
-    function closeSheet() {
-      document.getElementById('backdrop').classList.remove('open');
-    }
-    function backdropClose(e) {
-      if (e.target.id === 'backdrop') closeSheet();
-    }
-
-    function openMenu(activeCat = 'Meals') {
-      const cats = Object.keys(MENU);
-      const tabsHtml = cats.map(c =>
-        `<button class="tab ${c === activeCat ? 'active' : ''}" type="button" onclick="openMenu('${c}')">${c}</button>`
-      ).join('');
-      const rowsHtml = MENU[activeCat].map(item =>
-        `<div class="menu-row"><div><strong>${item.name}</strong><small>${item.desc}</small></div><div class="price">${item.price}</div></div>`
-      ).join('');
-      openSheet('Daily.Cravings Menu', `<div class="tabs">${tabsHtml}</div><div>${rowsHtml}</div>`);
-    }
-
-    function openWifi() {
-      openSheet(
-        'Counter Wi-Fi',
-        `<p style="margin:12px 0 6px; font-weight:700;">Ask staff at counter</p>
-         <p style="margin:0; color:var(--muted); font-size:0.86rem; line-height:1.45;">
-           For security and smooth connection, our crew shares the current Wi-Fi access directly upon request.
-         </p>`
-      );
-    }
-
-    function launchConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const colors = ['#f26a13', '#ffd166', '#ffffff', '#ff9f1c', '#2ec4b6'];
-      const pieces = Array.from({ length: 90 }, () => ({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * 140,
-        w: 6 + Math.random() * 6,
-        h: 4 + Math.random() * 6,
-        vy: 2.5 + Math.random() * 4,
-        vx: (Math.random() - 0.5) * 3,
-        rot: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 0.22,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      }));
-      let frames = 0;
-      function tick() {
-        frames += 1;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (const p of pieces) {
-          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-          ctx.save();
-          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          ctx.restore();
-        }
-        if (frames < 135) requestAnimationFrame(tick);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      tick();
-    }
-
-    function render(justCompleted = false) {
-      stamps = Math.max(0, Math.min(MAX_STAMPS, stamps));
-      localStorage.setItem(KEY, String(stamps));
-      document.getElementById('countText').textContent = `${stamps} / ${MAX_STAMPS}`;
-      const box = document.getElementById('stampsBox');
-      box.innerHTML = '';
+    function renderStamps() {
+      const grid = document.getElementById('stampsGrid');
+      grid.innerHTML = '';
       for (let i = 1; i <= MAX_STAMPS; i++) {
         const el = document.createElement('div');
-        el.className = 'stamp' + (i <= stamps ? ' done' : '');
-        el.textContent = i === MAX_STAMPS ? 'FREE' : String(i);
-        box.appendChild(el);
+        const isLast = i === MAX_STAMPS;
+        el.className = 'stamp' + (i <= stamps ? ' filled' : '') + (isLast && i > stamps ? ' gift' : '');
+        el.textContent = isLast ? '🎁' : '☕';
+        grid.appendChild(el);
       }
-      const isComplete = stamps >= MAX_STAMPS;
-      document.getElementById('loyaltyCard').classList.toggle('complete', isComplete);
-      document.getElementById('congratsBanner').classList.toggle('show', isComplete);
-      if (isComplete && justCompleted) launchConfetti();
+      document.getElementById('stampCount').textContent = `${stamps}/${MAX_STAMPS}`;
+      localStorage.setItem('dc_stamps', stamps);
     }
 
-    function addStamp() {
+    function verifyPin() {
       const pin = prompt('Enter Staff PIN:');
-      if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
-      if (stamps >= MAX_STAMPS) return showToast('10/10 na! Ready to claim.');
+      if (pin !== STAFF_PIN) {
+        alert('Mali ang PIN.');
+        return false;
+      }
+      return true;
+    }
+
+    function staffAddStamp() {
+      if (!verifyPin()) return;
+      if (stamps >= MAX_STAMPS) {
+        alert('Puno na ang card (10/10)! Pwede nang i-claim.');
+        return;
+      }
       stamps += 1;
-      render(stamps === MAX_STAMPS);
-      showToast(stamps === MAX_STAMPS ? '10/10 complete!' : `Stamp added (${stamps}/10)`);
+      renderStamps();
     }
 
-    function claimReward() {
-      const pin = prompt('Enter Staff PIN to claim:');
-      if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
-      if (stamps < MAX_STAMPS) return showToast(`Kulang pa ng ${MAX_STAMPS - stamps} stamp.`);
+    function staffClaim() {
+      if (!verifyPin()) return;
+      if (stamps < MAX_STAMPS) {
+        alert(`Kulang pa ng ${MAX_STAMPS - stamps} stamp(s) para sa free reward.`);
+        return;
+      }
       stamps = 0;
-      render(false);
-      showToast('Reward claimed! Reset to 0/10.');
+      renderStamps();
+      alert('Reward claimed! Na-reset na ang card sa 0/10.');
     }
 
-    render(false);
+    function openMenuModal() {
+      const html = `
+        <div class="menu-cat">Iced Coffee</div>
+        <div class="menu-row"><span>Americano</span><span>₱79</span></div>
+        <div class="menu-row"><span>Hazelnut Latte</span><span>₱89</span></div>
+        <div class="menu-row"><span>Iced Latte</span><span>₱89</span></div>
+        <div class="menu-row"><span>Iced Mocha</span><span>₱89</span></div>
+        <div class="menu-row"><span>Vanilla Latte</span><span>₱89</span></div>
+        <div class="menu-row"><span>Caramel Macchiato</span><span>₱99</span></div>
+        <div class="menu-row"><span>Caramel Latte</span><span>₱99</span></div>
+        <div class="menu-row"><span>Spanish Latte</span><span>₱99</span></div>
+        <div class="menu-row"><span>Biscoff Latte</span><span>₱119</span></div>
+
+        <div class="menu-cat">Non-Coffee</div>
+        <div class="menu-row"><span>Hot Chocolate</span><span>₱79</span></div>
+        <div class="menu-row"><span>Iced Chocolate</span><span>₱89</span></div>
+        <div class="menu-row"><span>Cookies &amp; Cream Milk</span><span>₱99</span></div>
+        <div class="menu-row"><span>Strawberry Latte</span><span>₱99</span></div>
+
+        <div class="menu-cat">Fruity Drinks</div>
+        <div class="menu-row"><span>Water-Based</span><span>₱69</span></div>
+        <div class="menu-row"><span>Soda-Based</span><span>₱79</span></div>
+        <div class="menu-row"><span>Milk-Based</span><span>₱89</span></div>
+        <div class="menu-note">Flavors: Blueberry • Strawberry • Green Apple</div>
+
+        <div class="menu-cat">Frappe</div>
+        <div class="menu-row"><span>Chocolate Caramel Frappe</span><span>₱134</span></div>
+        <div class="menu-row"><span>Biscoff Frappe</span><span>₱148</span></div>
+        <div class="menu-row"><span>Biscoff Caramel Frappe</span><span>₱152</span></div>
+
+        <div class="menu-cat">Silog Meals</div>
+        <div class="menu-row"><span>Tapsilog / Hotsilog / Longsilog / Chicsilog / Tocilog / Spamsilog</span><span>₱99</span></div>
+        <div class="menu-row"><span>Porksilog / Bangsilog</span><span>₱109</span></div>
+        <div class="menu-row"><span>Duo Silog (2 Ulam)</span><span>₱149</span></div>
+        <div class="menu-row"><span>Trio Silog (3 Ulam)</span><span>₱199</span></div>
+        <div class="menu-note">Served w/ garlic rice, egg, pipino &amp; kamatis.</div>
+
+        <div class="menu-cat">Other Meals &amp; Buldak</div>
+        <div class="menu-row"><span>Chicken Poppers</span><span>₱99</span></div>
+        <div class="menu-row"><span>Sisig w/ Rice</span><span>₱110</span></div>
+        <div class="menu-row"><span>Wings w/ Rice</span><span>₱119</span></div>
+        <div class="menu-row"><span>Plain Buldak</span><span>₱119</span></div>
+        <div class="menu-row"><span>Extreme Hot Buldak</span><span>₱125</span></div>
+        <div class="menu-row"><span>Cheesy Buldak</span><span>₱149</span></div>
+        <div class="menu-row"><span>Creamy Carbonara Buldak</span><span>₱159</span></div>
+        <div class="menu-note">Wings/Chic Pop: Teriyaki, Garlic Parmesan, Chili Cheesy Cheese, Honey Garlic, BBQ, Sweet &amp; Chili, Soy Garlic</div>
+
+        <div class="menu-cat">Snack Combos, Fries &amp; Burgers</div>
+        <div class="menu-row"><span>Nachos (Regular) / Plain Fries / Hotdog Overload</span><span>₱99</span></div>
+        <div class="menu-row"><span>Sour Cream / BBQ / Cheese Fries</span><span>₱109</span></div>
+        <div class="menu-row"><span>Cheesy Sauce Fries</span><span>₱129</span></div>
+        <div class="menu-row"><span>Chic n Fries / Nachos Overload / Burger Overload</span><span>₱149</span></div>
+        <div class="menu-row"><span>Mac n Chic</span><span>₱156</span></div>
+        <div class="menu-row"><span>Mac n Chic Fries</span><span>₱199</span></div>
+        <div class="menu-row"><span>Burger / Hotdog Sandwich</span><span>₱75–₱79</span></div>
+        <div class="menu-row"><span>Cheeseburger</span><span>₱89</span></div>
+        <div class="menu-row"><span>Double Cheeseburger</span><span>₱125</span></div>
+
+        <div class="menu-cat">Platters (2–3 Persons)</div>
+        <div class="menu-row"><span>Sisig</span><span>₱139</span></div>
+        <div class="menu-row"><span>Wings (6 pcs)</span><span>₱219</span></div>
+        <div class="menu-row"><span>Wings (12 pcs)</span><span>₱419</span></div>
+
+        <div class="menu-cat">Extras</div>
+        <div class="menu-row"><span>Rice / Garlic Rice</span><span>₱20–₱25</span></div>
+        <div class="menu-row"><span>Egg / Sliced Cheese</span><span>₱18</span></div>
+        <div class="menu-row"><span>Chicken Toppings</span><span>₱40</span></div>
+      `;
+      showModal('Daily Cravings Menu', html, '<button class="btn btn-primary" style="width:100%;" onclick="hideModal()">Close</button>');
+    }
+
+    function openWifiModal() {
+      const html = `
+        <p style="margin:0 0 8px;"><strong>Free Store Wi-Fi</strong></p>
+        <p style="margin:0; color:#555;">Magtanong lang po sa aming staff sa counter para sa Wi-Fi password. Salamat!</p>
+      `;
+      showModal('Store Wi-Fi 📶', html, '<button class="btn btn-primary" style="width:100%;" onclick="hideModal()">Close</button>');
+    }
+
+    function openReviewModal() {
+      const html = `
+        <p style="margin:0;">Nagustuhan mo ba ang order mo sa Daily Cravings? Malaking tulong ang isang quick review sa Google!</p>
+      `;
+      const actions = `
+        <button class="btn btn-outline" onclick="hideModal()">Later</button>
+        <a class="btn btn-primary" href="${GOOGLE_REVIEW_URL}" target="_blank" rel="noopener">Leave a Review</a>
+      `;
+      showModal('Rate Us on Google ⭐', html, actions);
+    }
+
+    function showModal(title, bodyHtml, actionsHtml) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalActions').innerHTML = actionsHtml;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function hideModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+    function closeModal(e) {
+      if (e.target.id === 'modalBackdrop') hideModal();
+    }
+
+    renderStamps();
   </script>
 </body>
 </html>
