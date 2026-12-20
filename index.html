@@ -199,14 +199,14 @@
       <button class="tile" type="button" onclick="openSukiInfo()">
         <div class="tile-top"><span class="badge">🎁</span><span class="arrow">↓</span></div>
         <strong>Suki Card</strong>
-        <span>10/10 = free drink + 50 pts</span>
+        <span>10/10 = free drink + 10 pts</span>
       </button>
       <button class="tile span-2" type="button" onclick="openClaimCatalog()">
         <div class="tile-left">
           <span class="badge">🎟️</span>
           <div>
             <strong>CLAIM</strong>
-            <span>Tapsilog (70 pts) · Chic n Fries (150 pts)</span>
+            <span>₱99 Drinks/Snacks (150) · Silog (200)</span>
           </div>
         </div>
         <span class="arrow">↗</span>
@@ -229,7 +229,7 @@
           <div style="opacity:0.85; font-size:0.72rem;" id="pointsLabel">LOCKED (COMPLETE 10/10 FIRST)</div>
           <strong id="pointsText">0 pts</strong>
         </div>
-        <button class="btn-mini" id="addOrderPtsBtn" type="button" onclick="addOrderPoints()">+2 pts</button>
+        <button class="btn-mini" id="addOrderPtsBtn" type="button" onclick="addOrderPoints()">+ Order Pts</button>
       </div>
 
       <div class="actions">
@@ -261,8 +261,9 @@
   <script>
     const STAFF_PIN = '0608';
     const MAX_STAMPS = 10;
-    const START_POINTS = 50;
-    const PTS_PER_TAP = 2;
+    const START_POINTS = 10;
+    const PESO_STEP = 10;
+    const PTS_PER_STEP = 1;
 
     const STAMP_KEY = 'dc_stamps_v1';
     const PTS_KEY = 'dc_points_v1';
@@ -273,8 +274,9 @@
     let cardCompleted = localStorage.getItem(DONE_KEY) === '1';
 
     const CLAIM_ITEMS = [
-      { id: 'tapsilog', name: 'Tapsilog', desc: 'Silog meal reward', pts: 70 },
-      { id: 'chic_fries', name: 'Chic n Fries', desc: 'Snack combo reward', pts: 150 }
+      { id: 'p99_drink_snack', name: 'Any ₱99 Drink or Snack', desc: 'Caramel Macchiato, Spanish Latte, Fries, Poppers, Nachos', pts: 150 },
+      { id: 'p99_silog', name: 'Any ₱99 Silog Meal', desc: 'Tapsilog, Hotsilog, Longsilog, Chicsilog, Tocilog, Spamsilog', pts: 200 },
+      { id: 'chic_fries', name: 'Chic n Fries', desc: 'Snack combo reward', pts: 240 }
     ];
 
     function getSeason(date = new Date()) {
@@ -415,7 +417,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2500);
     }
     function openSheet(title, html) {
       document.getElementById('sheetTitle').textContent = title;
@@ -443,12 +445,12 @@
 
     function openSukiInfo() {
       const status = cardCompleted ? 'YOU COMPLETED THIS ALREADY (Points Mode)' : `${stamps}/${MAX_STAMPS} stamps`;
-      openSheet('Suki Card 🎁', `<p style="margin:12px 0 8px; font-weight:700;">Status: ${status}</p><p style="margin:0 0 12px; color:var(--muted); font-size:0.86rem; line-height:1.45;">Complete 10/10 for a free drink + 50 starting pts. After completing, staff can tap +2 pts per qualifying order.</p><button class="btn btn-primary" style="width:100%; border:1px solid var(--line);" type="button" onclick="closeSheet(); document.getElementById('loyaltyCard').scrollIntoView({ behavior: 'smooth' });">Go to Stamp Card</button>`);
+      openSheet('Suki Card 🎁', `<p style="margin:12px 0 8px; font-weight:700;">Status: ${status}</p><p style="margin:0 0 12px; color:var(--muted); font-size:0.86rem; line-height:1.45;">Complete 10/10 for a free drink + ${START_POINTS} starting pts. After completing, earn ${PTS_PER_STEP} pt per ₱${PESO_STEP}.</p><button class="btn btn-primary" style="width:100%; border:1px solid var(--line);" type="button" onclick="closeSheet(); document.getElementById('loyaltyCard').scrollIntoView({ behavior: 'smooth' });">Go to Stamp Card</button>`);
     }
 
     function openClaimCatalog() {
       if (!cardCompleted) {
-        openSheet('CLAIM 🎟️', `<p style="margin:12px 0 8px; font-weight:700;">Locked pa ang Points Claim</p><p style="margin:0; color:var(--muted); font-size:0.86rem; line-height:1.45;">Kailangan munang makumpleto ang 10/10 stamp card para ma-unlock ang 50 starting pts at rewards.</p>`);
+        openSheet('CLAIM 🎟️', `<p style="margin:12px 0 8px; font-weight:700;">Locked pa ang Points Claim</p><p style="margin:0; color:var(--muted); font-size:0.86rem; line-height:1.45;">Kailangan munang makumpleto ang 10/10 stamp card para ma-unlock ang ${START_POINTS} starting pts at rewards.</p>`);
         return;
       }
       const rows = CLAIM_ITEMS.map(item => {
@@ -524,7 +526,7 @@
       document.getElementById('completedBadge').classList.toggle('show', cardCompleted);
       document.getElementById('pointsBox').classList.toggle('locked', !cardCompleted);
       document.getElementById('pointsLabel').textContent = cardCompleted
-        ? 'POINTS MODE ACTIVE (ONE-TAP +2)'
+        ? `POINTS MODE ACTIVE (₱${PESO_STEP} = ${PTS_PER_STEP} PT)`
         : 'LOCKED (COMPLETE 10/10 FIRST)';
 
       document.getElementById('addOrderPtsBtn').disabled = !cardCompleted;
@@ -559,9 +561,13 @@
       if (!cardCompleted) return showToast('Complete 10/10 muna bago mag-earn ng points.');
       const pin = prompt('Enter Staff PIN:');
       if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
-      points += PTS_PER_TAP;
+      const raw = prompt(`Enter order total in ₱ (₱${PESO_STEP} = ${PTS_PER_STEP} pt):`);
+      const amount = Number(raw);
+      if (!Number.isFinite(amount) || amount < PESO_STEP) return showToast(`Minimum ₱${PESO_STEP} para sa ${PTS_PER_STEP} pt.`);
+      const earned = Math.floor(amount / PESO_STEP) * PTS_PER_STEP;
+      points += earned;
       render(false);
-      showToast(`+${PTS_PER_TAP} pts added!`);
+      showToast(`+${earned} pts added (₱${amount})`);
     }
 
     render(false);
