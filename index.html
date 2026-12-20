@@ -616,4 +616,265 @@
             ]
           },
           {
-            title: 'Build Your
+            title: 'Build Your Own Silog',
+            items: [
+              { name: 'Duo Silog', desc: 'Choose 2 ulam', price: '₱149' },
+              { name: 'Trio Silog', desc: 'Choose 3 ulam', price: '₱199' }
+            ]
+          },
+          {
+            title: 'Other Meals',
+            items: [
+              { name: 'Wings w/ Rice', price: '₱119' },
+              { name: 'Chicken Poppers', price: '₱99' },
+              { name: 'Sisig w/ Rice', price: '₱110' }
+            ]
+          }
+        ],
+        note: '<strong>Wings &amp; Chic Pop Flavors:</strong> Teriyaki, Garlic Parmesan, Chili Cheesy Cheese, Honey Garlic, BBQ, Sweet &amp; Chili, Soy Garlic.'
+      },
+      'Snacks & Platters': {
+        sections: [
+          {
+            title: 'Snack Combos',
+            items: [
+              { name: 'Mac n Chic', price: '₱156' },
+              { name: 'Chic n Fries', price: '₱149' },
+              { name: 'Mac n Chic Fries', price: '₱199' },
+              { name: 'Nachos (Regular)', price: '₱99' },
+              { name: 'Nachos Overload', price: '₱149' }
+            ]
+          },
+          {
+            title: 'Buldak',
+            items: [
+              { name: 'Plain Buldak', price: '₱119' },
+              { name: 'Extreme Hot Buldak', price: '₱125' },
+              { name: 'Cheesy Buldak', price: '₱149' },
+              { name: 'Creamy Carbonara Buldak', price: '₱159' }
+            ]
+          },
+          {
+            title: 'Fries',
+            items: [
+              { name: 'Plain Fries', price: '₱99' },
+              { name: 'Sour Cream Fries', price: '₱109' },
+              { name: 'BBQ Fries', price: '₱109' },
+              { name: 'Cheese Fries', price: '₱109' },
+              { name: 'Cheesy Sauce Fries', price: '₱129' }
+            ]
+          },
+          {
+            title: 'Burgers / Sandwich',
+            items: [
+              { name: 'Burger', price: '₱75' },
+              { name: 'Cheeseburger', price: '₱89' },
+              { name: 'Double Cheeseburger', price: '₱125' },
+              { name: 'Burger Overload', price: '₱149' },
+              { name: 'Hotdog Sandwich', price: '₱79' },
+              { name: 'Hotdog Overload', price: '₱99' }
+            ]
+          },
+          {
+            title: 'Platters (2–3 Persons)',
+            items: [
+              { name: 'Sisig', price: '₱139' },
+              { name: 'Wings (6pcs)', price: '₱219' },
+              { name: 'Wings (12pcs)', price: '₱419' }
+            ]
+          },
+          {
+            title: 'Extras',
+            items: [
+              { name: 'Rice', price: '₱20' },
+              { name: 'Garlic Rice', price: '₱25' },
+              { name: 'Egg', price: '₱18' },
+              { name: 'Sliced Cheese', price: '₱18' },
+              { name: 'Chicken Toppings', price: '₱40' }
+            ]
+          }
+        ]
+      },
+      'Drinks & Cafe': {
+        sections: [
+          {
+            title: 'Iced Coffee',
+            items: [
+              { name: 'Americano', price: '₱79' },
+              { name: 'Hazelnut Latte', price: '₱89' },
+              { name: 'Iced Latte', price: '₱89' },
+              { name: 'Iced Mocha', price: '₱89' },
+              { name: 'Caramel Macchiato', price: '₱99' },
+              { name: 'Caramel Latte', price: '₱99' },
+              { name: 'Vanilla Latte', price: '₱89' },
+              { name: 'Spanish Latte', price: '₱99' },
+              { name: 'Biscoff Latte', price: '₱119' }
+            ]
+          },
+          {
+            title: 'Non-Coffee',
+            items: [
+              { name: 'Hot Chocolate', price: '₱79' },
+              { name: 'Iced Chocolate', price: '₱89' },
+              { name: 'Cookies & Cream Milk', price: '₱99' },
+              { name: 'Strawberry Latte', price: '₱99' }
+            ]
+          },
+          {
+            title: 'Fruity Drinks',
+            items: [
+              { name: 'Water-Based', price: '₱69' },
+              { name: 'Soda-Based', price: '₱79' },
+              { name: 'Milk-Based', price: '₱89' }
+            ]
+          },
+          {
+            title: 'Frappe',
+            items: [
+              { name: 'Biscoff Frappe', price: '₱148' },
+              { name: 'Chocolate Caramel Frappe', price: '₱134' },
+              { name: 'Biscoff Caramel Frappe', price: '₱152' }
+            ]
+          }
+        ],
+        note: '<strong>Fruity Drink Flavors:</strong> Blueberry, Strawberry, Green Apple.'
+      }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function openSheet(title, html) {
+      document.getElementById('sheetTitle').textContent = title;
+      document.getElementById('sheetBody').innerHTML = html;
+      document.getElementById('backdrop').classList.add('open');
+    }
+    function closeSheet() {
+      document.getElementById('backdrop').classList.remove('open');
+    }
+    function backdropClose(e) {
+      if (e.target.id === 'backdrop') closeSheet();
+    }
+
+    function openMenu(activeCat = 'Meals') {
+      const cats = Object.keys(MENU);
+      const tabsHtml = cats.map(c =>
+        `<button class="tab ${c === activeCat ? 'active' : ''}" type="button" onclick="openMenu('${c}')">${c}</button>`
+      ).join('');
+      const catData = MENU[activeCat];
+      const sectionsHtml = catData.sections.map(sec => {
+        const rows = sec.items.map(item =>
+          `<div class="menu-row">
+            <div><strong>${item.name}</strong>${item.desc ? `<small>${item.desc}</small>` : ''}</div>
+            <div class="price">${item.price}</div>
+          </div>`
+        ).join('');
+        return `<div class="sub-heading">${sec.title}</div>${rows}`;
+      }).join('');
+      const noteHtml = catData.note ? `<div class="flavor-box">${catData.note}</div>` : '';
+      openSheet('Daily.Cravings Menu', `<div class="tabs">${tabsHtml}</div><div>${sectionsHtml}${noteHtml}</div>`);
+    }
+
+    function openWifi() {
+      openSheet(
+        'Counter Wi-Fi 📶',
+        `<p style="margin:12px 0 6px; font-weight:700;">Ask staff at counter</p>
+         <p style="margin:0; color:var(--muted); font-size:0.86rem; line-height:1.45;">
+           For security and smooth connection, our crew shares the current Wi-Fi access directly upon request.
+         </p>`
+      );
+    }
+
+    function openSukiInfo() {
+      openSheet(
+        'Suki Card 🎁',
+        `<p style="margin:12px 0 8px; font-weight:700;">Current progress: ${stamps} / ${MAX_STAMPS}</p>
+         <p style="margin:0 0 12px; color:var(--muted); font-size:0.86rem; line-height:1.45;">
+           Collect 10 stamps for 1 freebie. Stamps are saved on this browser—add to Home Screen for easy access.
+         </p>
+         <button class="btn btn-primary" style="width:100%; border:1px solid var(--line);" type="button" onclick="closeSheet(); document.getElementById('loyaltyCard').scrollIntoView({ behavior: 'smooth' });">
+           Go to Stamp Card
+         </button>`
+      );
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#f26a13', '#ffd166', '#ffffff', '#ff9f1c', '#2ec4b6'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 6,
+        vy: 2.5 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.22,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        frames += 1;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of pieces) {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (frames < 135) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
+    function render(justCompleted = false) {
+      stamps = Math.max(0, Math.min(MAX_STAMPS, stamps));
+      localStorage.setItem(KEY, String(stamps));
+      document.getElementById('countText').textContent = `${stamps} / ${MAX_STAMPS}`;
+      const box = document.getElementById('stampsBox');
+      box.innerHTML = '';
+      for (let i = 1; i <= MAX_STAMPS; i++) {
+        const el = document.createElement('div');
+        el.className = 'stamp' + (i <= stamps ? ' done' : '');
+        el.textContent = i === MAX_STAMPS ? 'FREE' : String(i);
+        box.appendChild(el);
+      }
+      const isComplete = stamps >= MAX_STAMPS;
+      document.getElementById('loyaltyCard').classList.toggle('complete', isComplete);
+      document.getElementById('congratsBanner').classList.toggle('show', isComplete);
+      if (isComplete && justCompleted) launchConfetti();
+    }
+
+    function addStamp() {
+      const pin = prompt('Enter Staff PIN:');
+      if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
+      if (stamps >= MAX_STAMPS) return showToast('10/10 na! Ready to claim.');
+      stamps += 1;
+      render(stamps === MAX_STAMPS);
+      showToast(stamps === MAX_STAMPS ? '10/10 complete!' : `Stamp added (${stamps}/10)`);
+    }
+
+    function claimReward() {
+      const pin = prompt('Enter Staff PIN to claim:');
+      if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
+      if (stamps < MAX_STAMPS) return showToast(`Kulang pa ng ${MAX_STAMPS - stamps} stamp.`);
+      stamps = 0;
+      render(false);
+      showToast('Reward claimed! Reset to 0/10.');
+    }
+
+    render(false);
+  </script>
+</body>
+</html>
