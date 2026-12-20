@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Cravings — QR Hub</title>
+  <style>
+    :root {
+      --bg: #f6f1ea;
+      --card: #ffffff;
+      --primary: #145347;
+      --accent: #c62828;
+      --orange: #f97316;
+      --text: #1f2421;
+      --muted: #66706b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .phone {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+    }
+    .banner {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: #f59e0b;
+      color: #fff;
+      display: grid; place-items: center;
+      font-size: 24px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .banner h1 { margin: 0; font-size: 18px; }
+    .banner p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .tile {
+      background: #faf9f7;
+      border: 1px solid #ece7df;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .tile:active { transform: scale(0.98); }
+    .icon-box {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      display: grid; place-items: center;
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+    .tile-title { font-weight: 700; font-size: 15px; }
+    .tile-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Wallet-style Stamp Card */
+    .wallet-card {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.25);
+    }
+    .wallet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .wallet-brand { display: flex; align-items: center; gap: 8px; }
+    .wallet-brand .mini-logo {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #fff; color: #ea580c;
+      display: grid; place-items: center; font-size: 14px;
+    }
+    .wallet-brand strong { font-size: 14px; display: block; line-height: 1.1; }
+    .wallet-brand small { font-size: 10px; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.5px; }
+    .count { font-weight: 800; font-size: 20px; }
+
+    .stamps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stamp {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      background: rgba(255,255,255,0.22);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      color: rgba(255,255,255,0.85);
+    }
+    .stamp.filled {
+      background: #ffffff;
+      color: #ea580c;
+      border: none;
+    }
+    .stamp.gift {
+      background: rgba(255,255,255,0.18);
+      border: 1.5px dashed #fff;
+    }
+
+    .wallet-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid rgba(255,255,255,0.25);
+      padding-top: 12px;
+    }
+    .wallet-bottom small { font-size: 10px; opacity: 0.85; text-transform: uppercase; display: block; }
+    .wallet-bottom strong { font-size: 13px; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button.btn, a.btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #d5d9d6; color: var(--text); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px; padding: 18px;
+      width: 100%; max-width: 380px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal h3 { margin: 0 0 10px; color: var(--accent); }
+    .modal-body {
+      overflow-y: auto;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 14px;
+      padding-right: 4px;
+    }
+    .menu-cat {
+      font-weight: 800; font-size: 13px; text-transform: uppercase;
+      color: var(--primary); margin: 12px 0 6px;
+      border-bottom: 2px solid #e6edea; padding-bottom: 3px;
+    }
+    .menu-cat:first-child { margin-top: 0; }
+    .menu-row {
+      display: flex; justify-content: space-between;
+      padding: 4px 0; border-bottom: 1px dashed #ece7df;
+    }
+    .menu-row span:last-child { font-weight: 700; color: var(--accent); }
+    .menu-note { font-size: 11px; color: var(--muted); margin: 4px 0 8px; }
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="banner">
+      <div class="logo">☕</div>
+      <div>
+        <h1>Daily Cravings</h1>
+        <p>Food &amp; Cafe • Walang app, walang download</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <button class="tile" onclick="openMenuModal()">
+        <div class="icon-box" style="background:#ea580c;">📖</div>
+        <div class="tile-title">Menu</div>
+        <div class="tile-sub">Kape • Silog • Fries</div>
+      </button>
+
+      <button class="tile" onclick="openWifiModal()">
+        <div class="icon-box" style="background:#2563eb;">📶</div>
+        <div class="tile-title">Wi-Fi</div>
+        <div class="tile-sub">Ask staff at counter</div>
+      </button>
+
+      <button class="tile" onclick="openReviewModal()">
+        <div class="icon-box" style="background:#d97706;">⭐</div>
+        <div class="tile-title">Reviews</div>
+        <div class="tile-sub">★★★★★ Google</div>
+      </button>
+
+      <button class="tile" onclick="document.getElementById('rewardsSection').scrollIntoView({behavior:'smooth'})">
+        <div class="icon-box" style="background:#059669;">🎁</div>
+        <div class="tile-title">Rewards</div>
+        <div class="tile-sub">10th stamp freebie</div>
+      </button>
+    </div>
+
+    <div class="wallet-card" id="rewardsSection">
+      <div class="wallet-top">
+        <div class="wallet-brand">
+          <div class="mini-logo">☕</div>
+          <div>
+            <strong>Daily Cravings</strong>
+            <small>Stamp Card</small>
+          </div>
+        </div>
+        <span class="count" id="stampCount">0/10</span>
+      </div>
+
+      <div class="stamps" id="stampsGrid"></div>
+
+      <div class="wallet-bottom">
+        <div>
+          <small>Reward</small>
+          <strong>Libreng Kape / Silog</strong>
+        </div>
+        <div style="text-align:right;">
+          <small>Customer</small>
+          <strong>Suki Card</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="staffAddStamp()">+ Staff Stamp</button>
+      <button class="btn btn-outline" onclick="staffClaim()">Claim Reward</button>
+    </div>
+
+    <div class="footer-note">Address • Oras • Contact<br/>Daily Cravings Food &amp; Cafe • Lucena City</div>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 id="modalTitle"></h3>
+      <div class="modal-body" id="modalBody"></div>
+      <div id="modalActions" style="display:flex; gap:8px;">
+        <button class="btn btn-primary" style="width:100%;" onclick="hideModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== I-EDIT MO DITO ======
+    const STAFF_PIN = '0608'; // Palitan ng sarili mong sikretong PIN
+    const GOOGLE_REVIEW_URL = 'https://g.page/r/CVLagwfT3c7jEBM/review';
+    const MAX_STAMPS = 10;
+    // ============================
+
+    let stamps = Number(localStorage.getItem('dc_stamps')) || 0;
+
+    function renderStamps() {
+      const grid = document.getElementById('stampsGrid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= MAX_STAMPS; i++) {
+        const el = document.createElement('div');
+        const isLast = i === MAX_STAMPS;
+        el.className = 'stamp' + (i <= stamps ? ' filled' : '') + (isLast && i > stamps ? ' gift' : '');
+        el.textContent = isLast ? '🎁' : '☕';
+        grid.appendChild(el);
+      }
+      document.getElementById('stampCount').textContent = `${stamps}/${MAX_STAMPS}`;
+      localStorage.setItem('dc_stamps', stamps);
+    }
+
+    function verifyPin() {
+      const pin = prompt('Enter Staff PIN:');
+      if (pin !== STAFF_PIN) {
+        alert('Mali ang PIN.');
+        return false;
+      }
+      return true;
+    }
+
+    function staffAddStamp() {
+      if (!verifyPin()) return;
+      if (stamps >= MAX_STAMPS) {
+        alert('Puno na ang card (10/10)! Pwede nang i-claim.');
+        return;
+      }
+      stamps += 1;
+      renderStamps();
+    }
+
+    function staffClaim() {
+      if (!verifyPin()) return;
+      if (stamps < MAX_STAMPS) {
+        alert(`Kulang pa ng ${MAX_STAMPS - stamps} stamp(s) para sa free reward.`);
+        return;
+      }
+      stamps = 0;
+      renderStamps();
+      alert('Reward claimed! Na-reset na ang card sa 0/10.');
+    }
+
+    function openMenuModal() {
+      const html = `
+        <div class="menu-cat">Iced Coffee</div>
+        <div class="menu-row"><span>Americano</span><span>₱79</span></div>
+        <div class="menu-row"><span>Hazelnut Latte</span><span>₱89</span></div>
+        <div class="menu-row"><span>Iced Latte</span><span>₱89</span></div>
+        <div class="menu-row"><span>Iced Mocha</span><span>₱89</span></div>
+        <div class="menu-row"><span>Vanilla Latte</span><span>₱89</span></div>
+        <div class="menu-row"><span>Caramel Macchiato</span><span>₱99</span></div>
+        <div class="menu-row"><span>Caramel Latte</span><span>₱99</span></div>
+        <div class="menu-row"><span>Spanish Latte</span><span>₱99</span></div>
+        <div class="menu-row"><span>Biscoff Latte</span><span>₱119</span></div>
+
+        <div class="menu-cat">Non-Coffee</div>
+        <div class="menu-row"><span>Hot Chocolate</span><span>₱79</span></div>
+        <div class="menu-row"><span>Iced Chocolate</span><span>₱89</span></div>
+        <div class="menu-row"><span>Cookies &amp; Cream Milk</span><span>₱99</span></div>
+        <div class="menu-row"><span>Strawberry Latte</span><span>₱99</span></div>
+
+        <div class="menu-cat">Fruity Drinks</div>
+        <div class="menu-row"><span>Water-Based</span><span>₱69</span></div>
+        <div class="menu-row"><span>Soda-Based</span><span>₱79</span></div>
+        <div class="menu-row"><span>Milk-Based</span><span>₱89</span></div>
+        <div class="menu-note">Flavors: Blueberry • Strawberry • Green Apple</div>
+
+        <div class="menu-cat">Frappe</div>
+        <div class="menu-row"><span>Chocolate Caramel Frappe</span><span>₱134</span></div>
+        <div class="menu-row"><span>Biscoff Frappe</span><span>₱148</span></div>
+        <div class="menu-row"><span>Biscoff Caramel Frappe</span><span>₱152</span></div>
+
+        <div class="menu-cat">Silog Meals</div>
+        <div class="menu-row"><span>Tapsilog / Hotsilog / Longsilog / Chicsilog / Tocilog / Spamsilog</span><span>₱99</span></div>
+        <div class="menu-row"><span>Porksilog / Bangsilog</span><span>₱109</span></div>
+        <div class="menu-row"><span>Duo Silog (2 Ulam)</span><span>₱149</span></div>
+        <div class="menu-row"><span>Trio Silog (3 Ulam)</span><span>₱199</span></div>
+        <div class="menu-note">Served w/ garlic rice, egg, pipino &amp; kamatis.</div>
+
+        <div class="menu-cat">Other Meals &amp; Buldak</div>
+        <div class="menu-row"><span>Chicken Poppers</span><span>₱99</span></div>
+        <div class="menu-row"><span>Sisig w/ Rice</span><span>₱110</span></div>
+        <div class="menu-row"><span>Wings w/ Rice</span><span>₱119</span></div>
+        <div class="menu-row"><span>Plain Buldak</span><span>₱119</span></div>
+        <div class="menu-row"><span>Extreme Hot Buldak</span><span>₱125</span></div>
+        <div class="menu-row"><span>Cheesy Buldak</span><span>₱149</span></div>
+        <div class="menu-row"><span>Creamy Carbonara Buldak</span><span>₱159</span></div>
+        <div class="menu-note">Wings/Chic Pop: Teriyaki, Garlic Parmesan, Chili Cheesy Cheese, Honey Garlic, BBQ, Sweet &amp; Chili, Soy Garlic</div>
+
+        <div class="menu-cat">Snack Combos, Fries &amp; Burgers</div>
+        <div class="menu-row"><span>Nachos (Regular) / Plain Fries / Hotdog Overload</span><span>₱99</span></div>
+        <div class="menu-row"><span>Sour Cream / BBQ / Cheese Fries</span><span>₱109</span></div>
+        <div class="menu-row"><span>Cheesy Sauce Fries</span><span>₱129</span></div>
+        <div class="menu-row"><span>Chic n Fries / Nachos Overload / Burger Overload</span><span>₱149</span></div>
+        <div class="menu-row"><span>Mac n Chic</span><span>₱156</span></div>
+        <div class="menu-row"><span>Mac n Chic Fries</span><span>₱199</span></div>
+        <div class="menu-row"><span>Burger / Hotdog Sandwich</span><span>₱75–₱79</span></div>
+        <div class="menu-row"><span>Cheeseburger</span><span>₱89</span></div>
+        <div class="menu-row"><span>Double Cheeseburger</span><span>₱125</span></div>
+
+        <div class="menu-cat">Platters (2–3 Persons)</div>
+        <div class="menu-row"><span>Sisig</span><span>₱139</span></div>
+        <div class="menu-row"><span>Wings (6 pcs)</span><span>₱219</span></div>
+        <div class="menu-row"><span>Wings (12 pcs)</span><span>₱419</span></div>
+
+        <div class="menu-cat">Extras</div>
+        <div class="menu-row"><span>Rice / Garlic Rice</span><span>₱20–₱25</span></div>
+        <div class="menu-row"><span>Egg / Sliced Cheese</span><span>₱18</span></div>
+        <div class="menu-row"><span>Chicken Toppings</span><span>₱40</span></div>
+      `;
+      showModal('Daily Cravings Menu', html, '<button class="btn btn-primary" style="width:100%;" onclick="hideModal()">Close</button>');
+    }
+
+    function openWifiModal() {
+      const html = `
+        <p style="margin:0 0 8px;"><strong>Free Store Wi-Fi</strong></p>
+        <p style="margin:0; color:#555;">Magtanong lang po sa aming staff sa counter para sa Wi-Fi password. Salamat!</p>
+      `;
+      showModal('Store Wi-Fi 📶', html, '<button class="btn btn-primary" style="width:100%;" onclick="hideModal()">Close</button>');
+    }
+
+    function openReviewModal() {
+      const html = `
+        <p style="margin:0;">Nagustuhan mo ba ang order mo sa Daily Cravings? Malaking tulong ang isang quick review sa Google!</p>
+      `;
+      const actions = `
+        <button class="btn btn-outline" onclick="hideModal()">Later</button>
+        <a class="btn btn-primary" href="${GOOGLE_REVIEW_URL}" target="_blank" rel="noopener">Leave a Review</a>
+      `;
+      showModal('Rate Us on Google ⭐', html, actions);
+    }
+
+    function showModal(title, bodyHtml, actionsHtml) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalActions').innerHTML = actionsHtml;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function hideModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+    function closeModal(e) {
+      if (e.target.id === 'modalBackdrop') hideModal();
+    }
+
+    renderStamps();
+  </script>
+</body>
+</html>
