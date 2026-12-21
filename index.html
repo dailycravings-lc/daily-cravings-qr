@@ -12,7 +12,7 @@
     body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:radial-gradient(circle at 85% 0%,rgba(242,106,19,.14),transparent 44%),var(--bg); padding:18px 14px 44px; }
     .wrap { max-width:440px; margin:0 auto; position:relative; z-index:2; }
     .header { display:flex; align-items:center; gap:12px; padding:14px; background:var(--paper); border:1px solid var(--line); border-left:5px solid var(--header-accent); border-radius:14px; }
-    .logo { width:58px; height:58px; border-radius:12px; object-fit:cover; border:1px solid var(--line); background:var(--orange-soft); }
+    .logo { width:58px; height:58px; border-radius:12px; object-fit:cover; border:1px solid var(--line); background:var(--orange-soft); flex:0 0 auto; }
     .brand-title { margin:0; font-size:1.25rem; font-weight:800; }
     .brand-meta { margin:3px 0 0; font-size:.84rem; color:var(--muted); }
     .tag { display:inline-block; margin-top:6px; padding:2px 9px; border-radius:999px; font-size:.72rem; font-weight:700; background:var(--orange-soft); color:var(--orange-dark); }
@@ -52,7 +52,7 @@
     .backdrop { position:fixed; inset:0; background:rgba(20,15,11,.56); display:none; align-items:center; justify-content:center; padding:16px; z-index:40; }
     .backdrop.open { display:flex; }
     .sheet { width:100%; max-width:420px; max-height:82vh; overflow:auto; background:var(--paper); border-radius:16px; border:1px solid var(--line); padding:16px; }
-    .sheet-head { display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--line); position:sticky; top:-16px; background:var(--paper); }
+    .sheet-head { display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--line); position:sticky; top:-16px; background:var(--paper); z-index:2; }
     .sheet-head h2 { margin:0; font-size:1.08rem; }
     .close-btn { border:1px solid var(--line); background:var(--bg); border-radius:999px; padding:5px 11px; font-weight:700; cursor:pointer; }
     .tabs { display:flex; gap:6px; margin:12px 0; flex-wrap:wrap; }
@@ -83,6 +83,7 @@
         <span class="tag" id="seasonTag">Lucena Counter Hub</span>
       </div>
     </header>
+
     <section class="grid" aria-label="Quick links">
       <button class="tile" type="button" onclick="openMenu()"><div class="tile-top"><span class="badge">📖</span><span class="arrow">↗</span></div><strong>Menu</strong><span>Meals, snacks &amp; drinks</span></button>
       <button class="tile" type="button" onclick="openWifi()"><div class="tile-top"><span class="badge">📶</span><span class="arrow">↗</span></div><strong>Wi-Fi</strong><span>Ask staff at counter</span></button>
@@ -90,6 +91,7 @@
       <button class="tile" type="button" onclick="openSukiInfo()"><div class="tile-top"><span class="badge">🎁</span><span class="arrow">↓</span></div><strong>Loyalty Card</strong><span>10/10 = free drink + 10 pts</span></button>
       <button class="tile span-2" type="button" onclick="openClaimCatalog()"><div class="tile-left"><span class="badge">🎟️</span><div><strong>CLAIM</strong><span>₱99 Drinks/Snacks (150) · Silog (200)</span></div></div><span class="arrow">↗</span></button>
     </section>
+
     <section class="card" id="loyaltyCard">
       <div class="completed-badge" id="completedBadge">YOU COMPLETED THIS ALREADY</div>
       <div class="card-top"><div><div style="font-size:.74rem;opacity:.9;letter-spacing:.06em;">LOYALTY CARD</div><div style="font-weight:800;">Daily.Cravings Stamps</div></div><div id="countText" style="font-weight:800;">0 / 10</div></div>
@@ -98,6 +100,7 @@
       <div class="actions"><button class="btn btn-primary" id="stampBtn" type="button" onclick="addStamp()">+ Staff Stamp</button><button class="btn btn-ghost" id="claimCardBtn" type="button" onclick="completeCard()">Complete 10/10</button></div>
       <p class="note">Naka save lang po ito sa inyong Browser App, para hindi mawala ang progress I-Add to Home Screen po. Salamat!☺️</p>
     </section>
+
     <footer class="store-info" aria-label="Store details">
       <p class="store-info-title">Store Info</p>
       <div class="info-row"><span class="info-label">Address:</span><span class="info-value">Lucena Diversion Road Gulang-Gulang (near Beneli Motorshop &amp; Gulang-Gulang Elem School &amp; Raquel Pawnshop)</span></div>
@@ -106,27 +109,97 @@
       <div class="info-row"><span class="info-label">Contact No:</span><span class="info-value"><a href="tel:09760803975">09760803975</a></span></div>
     </footer>
   </main>
+
   <div class="backdrop" id="backdrop" onclick="backdropClose(event)"><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-head"><h2 id="sheetTitle">Menu</h2><button class="close-btn" type="button" onclick="closeSheet()">Close</button></div><div id="sheetBody"></div></div></div>
+
   <script>
     const STAFF_PIN='0608', MAX_STAMPS=10, START_POINTS=10, PESO_STEP=10, PTS_PER_STEP=1;
     const STAMP_KEY='dc_stamps_v1', PTS_KEY='dc_points_v1', DONE_KEY='dc_card_completed_v1';
     let stamps=Number(localStorage.getItem(STAMP_KEY)||0), points=Number(localStorage.getItem(PTS_KEY)||0), cardCompleted=localStorage.getItem(DONE_KEY)==='1';
+
     const CLAIM_ITEMS=[
       {id:'p99_drink_snack',name:'Any ₱99 Drink or Snack',desc:'Caramel Macchiato, Spanish Latte, Fries, Poppers, Nachos',pts:150},
       {id:'p99_silog',name:'Any ₱99 Silog Meal',desc:'Tapsilog, Hotsilog, Longsilog, Chicsilog, Tocilog, Spamsilog',pts:200},
       {id:'chic_fries',name:'Chic n Fries',desc:'Snack combo reward',pts:240}
     ];
+
     function getSeason(d=new Date()){const m=d.getMonth()+1,day=d.getDate();if(m===12&&day>=20&&day<=30)return'xmas';if((m===12&&day===31)||(m===1&&day<=3))return'ny';return'normal';}
     function startAmbientFx(season){const c=document.getElementById('fxCanvas'),ctx=c.getContext('2d');const resize=()=>{c.width=innerWidth;c.height=innerHeight;};resize();addEventListener('resize',resize);if(season==='xmas'){const flakes=Array.from({length:42},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1.8+Math.random()*2.8,vy:.7+Math.random()*1.4,vx:(Math.random()-.5)*.6}));(function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,255,.75)';for(const f of flakes){f.x+=f.vx;f.y+=f.vy;if(f.y>c.height){f.y=-8;f.x=Math.random()*c.width;}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}requestAnimationFrame(draw);})();}}
     const season=getSeason(), tag=document.getElementById('seasonTag');
     if(season==='xmas'){document.body.classList.add('season-xmas');tag.textContent='Merry Christmas Cravers!🥳🫶🏻';}else if(season==='ny'){document.body.classList.add('season-ny');tag.textContent='Happy New Year Cravers!🥳';}else{tag.textContent='Lucena Counter Hub';}
     startAmbientFx(season);
-    const MENU={'Meals':{sections:[{title:'Silog Meal',items:[{name:'Tapsilog',price:'₱99'},{name:'Hotsilog',price:'₱99'},{name:'Porksilog',price:'₱109'},{name:'Longsilog',price:'₱99'},{name:'Chicsilog',price:'₱99'},{name:'Tocilog',price:'₱99'},{name:'Bangsilog',price:'₱109'},{name:'Spamsilog',price:'₱99'}]},{title:'Other Meals',items:[{name:'Wings w/ Rice',price:'₱119'},{name:'Chicken Poppers',price:'₱99'},{name:'Sisig w/ Rice',price:'₱110'}]}]},'Snacks & Platters':{sections:[{title:'Snack Combos',items:[{name:'Mac n Chic',price:'₱156'},{name:'Chic n Fries',price:'₱149'},{name:'Mac n Chic Fries',price:'₱199'},{name:'Nachos (Regular)',price:'₱99'},{name:'Nachos Overload',price:'₱149'}]}]},'Drinks & Cafe':{sections:[{title:'Iced Coffee',items:[{name:'Americano',price:'₱79'},{name:'Caramel Macchiato',price:'₱99'},{name:'Spanish Latte',price:'₱99'},{name:'Biscoff Latte',price:'₱119'}]}]}};
+
+    const MENU={
+      'Meals':{
+        sections:[
+          {title:'Silog Meal (Garlic Rice, Egg, Pipino & Kamatis)',items:[
+            {name:'Tapsilog',price:'₱99'},{name:'Hotsilog',price:'₱99'},{name:'Porksilog',price:'₱109'},
+            {name:'Longsilog',price:'₱99'},{name:'Chicsilog',price:'₱99'},{name:'Tocilog',price:'₱99'},
+            {name:'Bangsilog',price:'₱109'},{name:'Spamsilog',price:'₱99'}
+          ]},
+          {title:'Build Your Own Silog',items:[
+            {name:'Duo Silog',desc:'*choose 2 ulam',price:'₱149'},{name:'Trio Silog',desc:'*choose 3 ulam',price:'₱199'}
+          ]},
+          {title:'Other Meals',items:[
+            {name:'Wings w/ Rice',price:'₱119'},{name:'Chicken Poppers',price:'₱99'},{name:'Sisig w/ Rice',price:'₱110'}
+          ]}
+        ],
+        note:'<strong>Wings Flavor:</strong> Teriyaki, Garlic Parmesan, Chili Cheesy Cheese, Honey Garlic, BBQ, Sweet &amp; Chili, Soy Garlic.<br><strong>Chic Pop Flavor:</strong> Teriyaki, Chili Cheesy Ch., Honey Garlic, BBQ, Sweet &amp; Chili, Soy Garlic.'
+      },
+      'Snacks & Platters':{
+        sections:[
+          {title:'Snack Combos',items:[
+            {name:'Mac n Chic',price:'₱156'},{name:'Chic n Fries',price:'₱149'},{name:'Mac n Chic Fries',price:'₱199'},
+            {name:'Nachos (REGULAR)',price:'₱99'},{name:'Nachos Overload',price:'₱149'}
+          ]},
+          {title:'Buldak',items:[
+            {name:'Plain Buldak',price:'₱119'},{name:'Extreme Hot Buldak',price:'₱125'},
+            {name:'Cheesy Buldak',price:'₱149'},{name:'Creamy Carbonara Buldak',price:'₱159'}
+          ]},
+          {title:'Fries',items:[
+            {name:'Plain Fries',price:'₱99'},{name:'Sour Cream Fries',price:'₱109'},{name:'BBQ Fries',price:'₱109'},
+            {name:'Cheese Fries',price:'₱109'},{name:'Cheesy Sauce Fries',price:'₱129'}
+          ]},
+          {title:'Burgers / Sandwhich',items:[
+            {name:'Burger',price:'₱75'},{name:'Cheeseburger',price:'₱89'},{name:'Double Cheeseburger',price:'₱125'},
+            {name:'Burger Overload',price:'₱149'},{name:'Hotdog Sandwhich',price:'₱79'},{name:'Hotdog Overload',price:'₱99'}
+          ]},
+          {title:'Platters (2–3 persons)',items:[
+            {name:'Sisig',price:'₱139'},{name:'Wings (6pcs)',price:'₱219'},{name:'Wings (12pcs)',price:'₱419'}
+          ]},
+          {title:'Extras',items:[
+            {name:'Rice',price:'₱20'},{name:'Garlic Rice',price:'₱25'},{name:'Egg',price:'₱18'},
+            {name:'Sliced Cheese',price:'₱18'},{name:'Chicken Toppings',price:'₱40'}
+          ]}
+        ]
+      },
+      'Drinks & Cafe':{
+        sections:[
+          {title:'Iced Coffee',items:[
+            {name:'Americano',price:'₱79'},{name:'Hazelnut Latte',price:'₱89'},{name:'Iced Latte',price:'₱89'},
+            {name:'Iced Mocha',price:'₱89'},{name:'Caramel Machiatto',price:'₱99'},{name:'Caramel Latte',price:'₱99'},
+            {name:'Vanilla Latte',price:'₱89'},{name:'Spanish Latte',price:'₱99'},{name:'Biscoff Latte',price:'₱119'}
+          ]},
+          {title:'Non-Coffee',items:[
+            {name:'Hot Chocolate',price:'₱79'},{name:'Iced Chocolate',price:'₱89'},
+            {name:'Cookies &amp; Cream Milk',price:'₱99'},{name:'Strawberry Latte',price:'₱99'}
+          ]},
+          {title:'Fruity Drinks',items:[
+            {name:'WATER-BASED',price:'₱69'},{name:'SODA-BASED',price:'₱79'},{name:'MILK-BASED',price:'₱89'}
+          ]},
+          {title:'FRAPPE',items:[
+            {name:'Biscoff Frappe',price:'₱148'},{name:'Chocolate Caramel Frappe',price:'₱134'},{name:'Biscoff Caramel Frappe',price:'₱152'}
+          ]}
+        ],
+        note:'<strong>Fruity Drink Flavors:</strong> Blueberry, Strawberry, Green Apple.'
+      }
+    };
+
     function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove('show'),2400);}
     function openSheet(title,html){document.getElementById('sheetTitle').textContent=title;document.getElementById('sheetBody').innerHTML=html;document.getElementById('backdrop').classList.add('open');}
     function closeSheet(){document.getElementById('backdrop').classList.remove('open');}
     function backdropClose(e){if(e.target.id==='backdrop')closeSheet();}
-    function openMenu(active='Meals'){const cats=Object.keys(MENU);const tabs=cats.map(c=>`<button class="tab ${c===active?'active':''}" type="button" onclick="openMenu('${c}')">${c}</button>`).join('');const body=MENU[active].sections.map(s=>`<div class="sub-heading">${s.title}</div>`+s.items.map(i=>`<div class="menu-row"><div><strong>${i.name}</strong></div><div class="price">${i.price}</div></div>`).join('')).join('');openSheet('Daily.Cravings Menu',`<div class="tabs">${tabs}</div><div>${body}</div>`);}
+    function openMenu(active='Meals'){const cats=Object.keys(MENU);const tabs=cats.map(c=>`<button class="tab ${c===active?'active':''}" type="button" onclick="openMenu('${c}')">${c}</button>`).join('');const cat=MENU[active];const body=cat.sections.map(s=>`<div class="sub-heading">${s.title}</div>`+s.items.map(i=>`<div class="menu-row"><div><strong>${i.name}</strong>${i.desc?`<small>${i.desc}</small>`:''}</div><div class="price">${i.price}</div></div>`).join('')).join('');const note=cat.note?`<div class="flavor-box">${cat.note}</div>`:'';openSheet('Daily.Cravings Menu',`<div class="tabs">${tabs}</div><div>${body}${note}</div>`);}
     function openWifi(){openSheet('Counter Wi-Fi 📶','<p style="margin:12px 0 6px;font-weight:700;">Ask staff at counter</p><p style="margin:0;color:var(--muted);font-size:.86rem;">For security and smooth connection, our crew shares the current Wi-Fi access directly upon request.</p>');}
     function openSukiInfo(){const status=cardCompleted?'YOU COMPLETED THIS ALREADY (Points Mode)':`${stamps}/${MAX_STAMPS} stamps`;openSheet('Loyalty Card 🎁',`<p style="margin:12px 0 8px;font-weight:700;">Status: ${status}</p><p style="margin:0 0 12px;color:var(--muted);font-size:.86rem;">Complete 10/10 for a free drink + ${START_POINTS} starting pts. After completing, earn ${PTS_PER_STEP} pt per ₱${PESO_STEP}.</p>`);}
     function openClaimCatalog(){if(!cardCompleted){openSheet('CLAIM 🎟️','<p style="margin:14px 0 6px;font-size:.9rem;line-height:1.5;">Please complete the Loyalty Card Stamps first before using the points and claiming. Thank you</p>');return;}const rows=CLAIM_ITEMS.map(i=>`<div class="claim-row"><div><strong>${i.name}</strong><small>${i.desc} · ${i.pts} pts</small></div><button class="claim-btn" type="button" ${points>=i.pts?'':'disabled'} onclick="claimItem('${i.id}')">${points>=i.pts?'Claim':'Not enough pts'}</button></div>`).join('');openSheet('CLAIM Rewards 🎟️',`<p style="margin:10px 0 6px;font-size:.84rem;color:var(--muted);">Your balance: <strong style="color:var(--ink);">${points} pts</strong></p><div>${rows}</div>`);}
