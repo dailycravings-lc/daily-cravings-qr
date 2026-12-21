@@ -5,171 +5,75 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daily.Cravings</title>
   <style>
-    :root {
-      --bg: #f6f1ea;
-      --paper: #ffffff;
-      --ink: #1e1915;
-      --muted: #6e645b;
-      --line: #e4d6c5;
-      --orange: #f26a13;
-      --orange-dark: #c44f05;
-      --orange-soft: #fff2e8;
-      --card-grad: linear-gradient(155deg, #ff7d26 0%, var(--orange) 58%, var(--orange-dark) 100%);
-      --header-accent: var(--orange);
-    }
-    body.season-xmas {
-      --bg: #f2f6f3; --line: #cde0d4; --orange: #c93b2b; --orange-dark: #1f5c3e;
-      --orange-soft: #e9f5ee; --card-grad: linear-gradient(155deg, #2a7852 0%, #1f5c3e 62%, #9e2a1f 100%);
-      --header-accent: #c93b2b;
-    }
-    body.season-ny {
-      --bg: #f7f4ec; --line: #e5d8b5; --orange: #d49b1a; --orange-dark: #221d16;
-      --orange-soft: #fff8e2; --card-grad: linear-gradient(155deg, #3b3122 0%, #221d16 60%, #9c6b08 100%);
-      --header-accent: #d49b1a;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
-      background:
-        radial-gradient(circle at 85% 0%, rgba(242, 106, 19, 0.14), transparent 44%),
-        repeating-linear-gradient(
-          0deg,
-          transparent,
-          transparent 31px,
-          rgba(29, 25, 21, 0.022) 32px
-        ),
-        var(--bg);
-      padding: 18px 14px 44px;
-    }
-    .wrap { max-width: 440px; margin: 0 auto; position: relative; z-index: 2; }
-
-    /* Header */
-    .header {
-      display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--paper);
-      border: 1px solid var(--line); border-left: 5px solid var(--header-accent); border-radius: 14px;
-      box-shadow: 0 8px 20px rgba(30, 25, 21, 0.06);
-    }
-    .logo { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); background: var(--orange-soft); flex: 0 0 auto; }
-    .brand-title { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
-    .brand-meta { margin: 3px 0 0; font-size: 0.84rem; color: var(--muted); }
-    .tag {
-      display: inline-block; margin-top: 6px; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
-      background: var(--orange-soft); color: var(--orange-dark); border: 1px solid rgba(242, 106, 19, 0.25);
-    }
-
-    /* 5 Tiles */
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-    .tile {
-      text-align: left; text-decoration: none; color: inherit; background: var(--paper);
-      border: 1px solid var(--line); border-radius: 14px; padding: 13px; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(30, 25, 21, 0.04);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-    .tile:hover { transform: translateY(-4px) rotate(-0.6deg); border-color: rgba(242, 106, 19, 0.55); box-shadow: 0 12px 22px rgba(196, 79, 5, 0.13); }
-    .tile:nth-child(2n):hover { transform: translateY(-4px) rotate(0.6deg); }
-    .tile:active { transform: scale(0.96); }
-    .tile.span-2 { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .tile-left { display: flex; align-items: center; gap: 10px; }
-    .tile-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .badge {
-      width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
-      font-size: 1rem; background: var(--orange-soft); color: var(--orange-dark); transition: transform 0.18s ease;
-    }
-    .tile:hover .badge { transform: scale(1.12); }
-    .arrow { color: var(--muted); font-size: 0.9rem; }
-    .tile strong { display: block; font-size: 0.96rem; }
-    .tile span { font-size: 0.79rem; color: var(--muted); }
-
-    /* Loyalty Card */
-    .card {
-      margin-top: 14px; background: var(--card-grad); color: #fff; border-radius: 18px; padding: 16px;
-      box-shadow: 0 14px 28px rgba(30, 25, 21, 0.18); border: 1px solid rgba(255, 255, 255, 0.28);
-    }
-    .card.complete { box-shadow: 0 0 0 3px #ffe082, 0 16px 32px rgba(196, 79, 5, 0.36); animation: cardFloat 1.5s ease-in-out infinite alternate; }
-    @keyframes cardFloat { from { transform: translateY(0); } to { transform: translateY(-3px); } }
-    .completed-badge {
-      display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px;
-      background: #fff7d6; color: #5b3400; font-size: 0.82rem; font-weight: 900; letter-spacing: 0.03em;
-      border: 1px solid #f5cf63; text-align: center;
-    }
-    .completed-badge.show { display: block; }
-    .card-top {
-      display: flex; justify-content: space-between; align-items: baseline;
-      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
-    }
-    .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .stamp {
-      height: 44px; border-radius: 11px; border: 1.5px dashed rgba(255, 255, 255, 0.72);
-      background: rgba(255, 255, 255, 0.14); display: grid; place-items: center; font-weight: 800; font-size: 0.86rem;
-    }
-    .stamp.done { background: #fff; color: var(--orange-dark); border-style: solid; border-color: #fff; animation: stampPop 0.28s ease; }
-    @keyframes stampPop { 0% { transform: scale(0.75); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
-
-    .points-box {
-      margin-top: 12px; padding: 11px 12px; border-radius: 12px;
-      background: rgba(0, 0, 0, 0.22); display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .points-box.locked { opacity: 0.72; }
-    .btn-mini {
-      border: 0; border-radius: 9px; padding: 8px 12px; font-weight: 800; font-size: 0.78rem;
-      background: #fff7d6; color: #5b3400; cursor: pointer; white-space: nowrap;
-    }
-    .btn-mini:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .actions { display: flex; gap: 8px; margin-top: 12px; }
-    .btn { flex: 1; border: 0; border-radius: 11px; padding: 11px 12px; font-weight: 800; cursor: pointer; }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #fff; color: var(--orange-dark); }
-    .btn-ghost { background: rgba(0, 0, 0, 0.24); color: #fff; }
-    .note { margin-top: 10px; font-size: 0.77rem; color: rgba(255, 255, 255, 0.92); line-height: 1.4; }
-
-    /* Store Info */
-    .store-info {
-      margin-top: 14px; background: var(--paper); border: 1px solid var(--line); border-top: 3px dashed var(--line);
-      border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 12px rgba(30, 25, 21, 0.04); font-size: 0.83rem; line-height: 1.5;
-    }
-    .store-info-title { margin: 0 0 8px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--orange-dark); }
-    .info-row { display: flex; gap: 8px; margin-bottom: 6px; }
-    .info-row:last-child { margin-bottom: 0; }
-    .info-label { min-width: 82px; font-weight: 700; color: var(--ink); }
-    .info-value { color: var(--muted); word-break: break-word; }
-    .info-value a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
-
-    /* Modal & Claim Rows */
-    .backdrop { position: fixed; inset: 0; background: rgba(20, 15, 11, 0.56); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 40; }
-    .backdrop.open { display: flex; }
-    .sheet { width: 100%; max-width: 420px; max-height: 82vh; overflow: auto; background: var(--paper); border-radius: 16px; border: 1px solid var(--line); padding: 16px; box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28); animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes popIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
-    .sheet-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); position: sticky; top: -16px; background: var(--paper); z-index: 2; }
-    .sheet-head h2 { margin: 0; font-size: 1.08rem; }
-    .close-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 5px 11px; font-weight: 700; cursor: pointer; }
-    .tabs { display: flex; gap: 6px; margin: 12px 0; flex-wrap: wrap; }
-    .tab { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .tab.active { background: var(--orange); color: #fff; border-color: var(--orange); }
-    .sub-heading { margin: 14px 0 4px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--orange-dark); }
-    .sub-heading:first-child { margin-top: 4px; }
-    .menu-row, .claim-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
-    .menu-row strong, .claim-row strong { display: block; font-size: 0.9rem; }
-    .menu-row small, .claim-row small { color: var(--muted); font-size: 0.77rem; display: block; }
-    .price { font-weight: 800; color: var(--orange-dark); white-space: nowrap; font-size: 0.88rem; }
-    .claim-btn { border: 0; border-radius: 9px; padding: 8px 12px; font-weight: 800; font-size: 0.78rem; background: var(--orange); color: #fff; cursor: pointer; white-space: nowrap; }
-    .claim-btn:disabled { background: #d6cec4; color: #6e645b; cursor: not-allowed; }
-    .flavor-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--orange-soft); border: 1px solid rgba(242, 106, 19, 0.22); font-size: 0.8rem; line-height: 1.45; }
-
-    /* Toast */
-    .toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.94); background: #1e1915; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 0.86rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; z-index: 60; text-align: center; max-width: 82vw; }
-    .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    #fxCanvas, #confettiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    #fxCanvas { z-index: 1; }
-    #confettiCanvas { z-index: 55; }
+    :root { --bg:#f6f1ea; --paper:#fff; --ink:#1e1915; --muted:#6e645b; --line:#e4d6c5; --orange:#f26a13; --orange-dark:#c44f05; --orange-soft:#fff2e8; --card-grad:linear-gradient(155deg,#ff7d26 0%,var(--orange) 58%,var(--orange-dark) 100%); --header-accent:var(--orange); }
+    body.season-xmas { --bg:#f2f6f3; --line:#cde0d4; --orange:#c93b2b; --orange-dark:#1f5c3e; --orange-soft:#e9f5ee; --card-grad:linear-gradient(155deg,#2a7852 0%,#1f5c3e 62%,#9e2a1f 100%); --header-accent:#c93b2b; }
+    body.season-ny { --bg:#f7f4ec; --line:#e5d8b5; --orange:#d49b1a; --orange-dark:#221d16; --orange-soft:#fff8e2; --card-grad:linear-gradient(155deg,#3b3122 0%,#221d16 60%,#9c6b08 100%); --header-accent:#d49b1a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:radial-gradient(circle at 85% 0%,rgba(242,106,19,.14),transparent 44%),var(--bg); padding:18px 14px 44px; }
+    .wrap { max-width:440px; margin:0 auto; position:relative; z-index:2; }
+    .header { display:flex; align-items:center; gap:12px; padding:14px; background:var(--paper); border:1px solid var(--line); border-left:5px solid var(--header-accent); border-radius:14px; }
+    .logo { width:58px; height:58px; border-radius:12px; object-fit:cover; border:1px solid var(--line); background:var(--orange-soft); }
+    .brand-title { margin:0; font-size:1.25rem; font-weight:800; }
+    .brand-meta { margin:3px 0 0; font-size:.84rem; color:var(--muted); }
+    .tag { display:inline-block; margin-top:6px; padding:2px 9px; border-radius:999px; font-size:.72rem; font-weight:700; background:var(--orange-soft); color:var(--orange-dark); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    .tile { text-align:left; text-decoration:none; color:inherit; background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:13px; cursor:pointer; }
+    .tile.span-2 { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .tile-left { display:flex; align-items:center; gap:10px; }
+    .tile-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .badge { width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:var(--orange-soft); color:var(--orange-dark); }
+    .arrow { color:var(--muted); font-size:.9rem; }
+    .tile strong { display:block; font-size:.96rem; }
+    .tile span { font-size:.79rem; color:var(--muted); }
+    .card { margin-top:14px; background:var(--card-grad); color:#fff; border-radius:18px; padding:16px; }
+    .completed-badge { display:none; margin-bottom:12px; padding:10px 12px; border-radius:12px; background:#fff7d6; color:#5b3400; font-size:.82rem; font-weight:900; text-align:center; }
+    .completed-badge.show { display:block; }
+    .card-top { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:10px; margin-bottom:12px; border-bottom:1px dashed rgba(255,255,255,.5); }
+    .stamps { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+    .stamp { height:44px; border-radius:11px; border:1.5px dashed rgba(255,255,255,.72); background:rgba(255,255,255,.14); display:grid; place-items:center; font-weight:800; font-size:.86rem; }
+    .stamp.done { background:#fff; color:var(--orange-dark); border-style:solid; border-color:#fff; }
+    .points-box { margin-top:12px; padding:11px 12px; border-radius:12px; background:rgba(0,0,0,.22); display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .points-box.locked { opacity:.72; }
+    .btn-mini { border:0; border-radius:9px; padding:8px 12px; font-weight:800; font-size:.78rem; background:#fff7d6; color:#5b3400; cursor:pointer; }
+    .btn-mini:disabled { opacity:.45; cursor:not-allowed; }
+    .actions { display:flex; gap:8px; margin-top:12px; }
+    .btn { flex:1; border:0; border-radius:11px; padding:11px 12px; font-weight:800; cursor:pointer; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .btn-primary { background:#fff; color:var(--orange-dark); }
+    .btn-ghost { background:rgba(0,0,0,.24); color:#fff; }
+    .note { margin-top:10px; font-size:.77rem; color:rgba(255,255,255,.92); line-height:1.4; }
+    .store-info { margin-top:14px; background:var(--paper); border:1px solid var(--line); border-top:3px dashed var(--line); border-radius:14px; padding:14px 16px; font-size:.83rem; line-height:1.5; }
+    .store-info-title { margin:0 0 8px; font-size:.76rem; font-weight:800; text-transform:uppercase; color:var(--orange-dark); }
+    .info-row { display:flex; gap:8px; margin-bottom:6px; }
+    .info-row:last-child { margin-bottom:0; }
+    .info-label { min-width:82px; font-weight:700; }
+    .info-value { color:var(--muted); word-break:break-word; }
+    .info-value a { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line); }
+    .backdrop { position:fixed; inset:0; background:rgba(20,15,11,.56); display:none; align-items:center; justify-content:center; padding:16px; z-index:40; }
+    .backdrop.open { display:flex; }
+    .sheet { width:100%; max-width:420px; max-height:82vh; overflow:auto; background:var(--paper); border-radius:16px; border:1px solid var(--line); padding:16px; }
+    .sheet-head { display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--line); position:sticky; top:-16px; background:var(--paper); }
+    .sheet-head h2 { margin:0; font-size:1.08rem; }
+    .close-btn { border:1px solid var(--line); background:var(--bg); border-radius:999px; padding:5px 11px; font-weight:700; cursor:pointer; }
+    .tabs { display:flex; gap:6px; margin:12px 0; flex-wrap:wrap; }
+    .tab { border:1px solid var(--line); background:var(--bg); border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:700; cursor:pointer; }
+    .tab.active { background:var(--orange); color:#fff; border-color:var(--orange); }
+    .sub-heading { margin:14px 0 4px; font-size:.78rem; font-weight:800; text-transform:uppercase; color:var(--orange-dark); }
+    .menu-row,.claim-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line); }
+    .menu-row strong,.claim-row strong { display:block; font-size:.9rem; }
+    .menu-row small,.claim-row small { color:var(--muted); font-size:.77rem; display:block; }
+    .price { font-weight:800; color:var(--orange-dark); white-space:nowrap; font-size:.88rem; }
+    .claim-btn { border:0; border-radius:9px; padding:8px 12px; font-weight:800; font-size:.78rem; background:var(--orange); color:#fff; cursor:pointer; white-space:nowrap; }
+    .claim-btn:disabled { background:#d6cec4; color:#6e645b; cursor:not-allowed; }
+    .flavor-box { margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--orange-soft); font-size:.8rem; line-height:1.45; }
+    .toast { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%) scale(.94); background:#1e1915; color:#fff; padding:12px 18px; border-radius:12px; font-size:.86rem; font-weight:700; opacity:0; pointer-events:none; transition:opacity .18s ease,transform .18s ease; z-index:60; text-align:center; max-width:82vw; }
+    .toast.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    #fxCanvas,#confettiCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+    #fxCanvas { z-index:1; } #confettiCanvas { z-index:55; }
   </style>
 </head>
 <body>
-  <canvas id="fxCanvas"></canvas>
-  <canvas id="confettiCanvas"></canvas>
-  <div class="toast" id="toast"></div>
-
+  <canvas id="fxCanvas"></canvas><canvas id="confettiCanvas"></canvas><div class="toast" id="toast"></div>
   <main class="wrap">
     <header class="header">
       <img class="logo" src="./logo.png" alt="Daily.Cravings logo" />
@@ -179,66 +83,21 @@
         <span class="tag" id="seasonTag">Lucena Counter Hub</span>
       </div>
     </header>
-
     <section class="grid" aria-label="Quick links">
-      <button class="tile" type="button" onclick="openMenu()">
-        <div class="tile-top"><span class="badge">📖</span><span class="arrow">↗</span></div>
-        <strong>Menu</strong>
-        <span>Meals, snacks &amp; drinks</span>
-      </button>
-      <button class="tile" type="button" onclick="openWifi()">
-        <div class="tile-top"><span class="badge">📶</span><span class="arrow">↗</span></div>
-        <strong>Wi-Fi</strong>
-        <span>Ask staff at counter</span>
-      </button>
-      <a class="tile" href="https://g.page/r/CVLagwfT3c7jEBM/review" target="_blank" rel="noopener">
-        <div class="tile-top"><span class="badge">★</span><span class="arrow">↗</span></div>
-        <strong>Reviews</strong>
-        <span>Google rating &amp; notes</span>
-      </a>
-      <button class="tile" type="button" onclick="openSukiInfo()">
-        <div class="tile-top"><span class="badge">🎁</span><span class="arrow">↓</span></div>
-        <strong>Loyalty Card</strong>
-        <span>10/10 = free drink + 10 pts</span>
-      </button>
-      <button class="tile span-2" type="button" onclick="openClaimCatalog()">
-        <div class="tile-left">
-          <span class="badge">🎟️</span>
-          <div>
-            <strong>CLAIM</strong>
-            <span>₱99 Drinks/Snacks (150) · Silog (200)</span>
-          </div>
-        </div>
-        <span class="arrow">↗</span>
-      </button>
+      <button class="tile" type="button" onclick="openMenu()"><div class="tile-top"><span class="badge">📖</span><span class="arrow">↗</span></div><strong>Menu</strong><span>Meals, snacks &amp; drinks</span></button>
+      <button class="tile" type="button" onclick="openWifi()"><div class="tile-top"><span class="badge">📶</span><span class="arrow">↗</span></div><strong>Wi-Fi</strong><span>Ask staff at counter</span></button>
+      <a class="tile" href="https://g.page/r/CVLagwfT3c7jEBM/review" target="_blank" rel="noopener"><div class="tile-top"><span class="badge">★</span><span class="arrow">↗</span></div><strong>Reviews</strong><span>Google rating &amp; notes</span></a>
+      <button class="tile" type="button" onclick="openSukiInfo()"><div class="tile-top"><span class="badge">🎁</span><span class="arrow">↓</span></div><strong>Loyalty Card</strong><span>10/10 = free drink + 10 pts</span></button>
+      <button class="tile span-2" type="button" onclick="openClaimCatalog()"><div class="tile-left"><span class="badge">🎟️</span><div><strong>CLAIM</strong><span>₱99 Drinks/Snacks (150) · Silog (200)</span></div></div><span class="arrow">↗</span></button>
     </section>
-
     <section class="card" id="loyaltyCard">
       <div class="completed-badge" id="completedBadge">YOU COMPLETED THIS ALREADY</div>
-      <div class="card-top">
-        <div>
-          <div style="font-size:0.74rem; opacity:0.9; letter-spacing:0.06em;">LOYALTY CARD</div>
-          <div style="font-weight:800;">Daily.Cravings Stamps</div>
-        </div>
-        <div id="countText" style="font-weight:800;">0 / 10</div>
-      </div>
+      <div class="card-top"><div><div style="font-size:.74rem;opacity:.9;letter-spacing:.06em;">LOYALTY CARD</div><div style="font-weight:800;">Daily.Cravings Stamps</div></div><div id="countText" style="font-weight:800;">0 / 10</div></div>
       <div class="stamps" id="stampsBox"></div>
-
-      <div class="points-box" id="pointsBox">
-        <div>
-          <div style="opacity:0.85; font-size:0.72rem;" id="pointsLabel">LOCKED (COMPLETE 10/10 FIRST)</div>
-          <strong id="pointsText">0 pts</strong>
-        </div>
-        <button class="btn-mini" id="addOrderPtsBtn" type="button" onclick="addOrderPoints()">+ Order Pts</button>
-      </div>
-
-      <div class="actions">
-        <button class="btn btn-primary" id="stampBtn" type="button" onclick="addStamp()">+ Staff Stamp</button>
-        <button class="btn btn-ghost" id="claimCardBtn" type="button" onclick="completeCard()">Complete 10/10</button>
-      </div>
+      <div class="points-box" id="pointsBox"><div><div style="opacity:.85;font-size:.72rem;" id="pointsLabel">LOCKED (COMPLETE 10/10 FIRST)</div><strong id="pointsText">0 pts</strong></div><button class="btn-mini" id="addOrderPtsBtn" type="button" onclick="addOrderPoints()">+ Order Pts</button></div>
+      <div class="actions"><button class="btn btn-primary" id="stampBtn" type="button" onclick="addStamp()">+ Staff Stamp</button><button class="btn btn-ghost" id="claimCardBtn" type="button" onclick="completeCard()">Complete 10/10</button></div>
       <p class="note">Naka save lang po ito sa inyong Browser App, para hindi mawala ang progress I-Add to Home Screen po. Salamat!☺️</p>
     </section>
-
     <footer class="store-info" aria-label="Store details">
       <p class="store-info-title">Store Info</p>
       <div class="info-row"><span class="info-label">Address:</span><span class="info-value">Lucena Diversion Road Gulang-Gulang (near Beneli Motorshop &amp; Gulang-Gulang Elem School &amp; Raquel Pawnshop)</span></div>
@@ -247,330 +106,36 @@
       <div class="info-row"><span class="info-label">Contact No:</span><span class="info-value"><a href="tel:09760803975">09760803975</a></span></div>
     </footer>
   </main>
-
-  <div class="backdrop" id="backdrop" onclick="backdropClose(event)">
-    <div class="sheet" role="dialog" aria-modal="true">
-      <div class="sheet-head">
-        <h2 id="sheetTitle">Menu</h2>
-        <button class="close-btn" type="button" onclick="closeSheet()">Close</button>
-      </div>
-      <div id="sheetBody"></div>
-    </div>
-  </div>
-
+  <div class="backdrop" id="backdrop" onclick="backdropClose(event)"><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-head"><h2 id="sheetTitle">Menu</h2><button class="close-btn" type="button" onclick="closeSheet()">Close</button></div><div id="sheetBody"></div></div></div>
   <script>
-    const STAFF_PIN = '0608';
-    const MAX_STAMPS = 10;
-    const START_POINTS = 10;
-    const PESO_STEP = 10;
-    const PTS_PER_STEP = 1;
-
-    const STAMP_KEY = 'dc_stamps_v1';
-    const PTS_KEY = 'dc_points_v1';
-    const DONE_KEY = 'dc_card_completed_v1';
-
-    let stamps = Number(localStorage.getItem(STAMP_KEY) || 0);
-    let points = Number(localStorage.getItem(PTS_KEY) || 0);
-    let cardCompleted = localStorage.getItem(DONE_KEY) === '1';
-
-    const CLAIM_ITEMS = [
-      { id: 'p99_drink_snack', name: 'Any ₱99 Drink or Snack', desc: 'Caramel Macchiato, Spanish Latte, Fries, Poppers, Nachos', pts: 150 },
-      { id: 'p99_silog', name: 'Any ₱99 Silog Meal', desc: 'Tapsilog, Hotsilog, Longsilog, Chicsilog, Tocilog, Spamsilog', pts: 200 },
-      { id: 'chic_fries', name: 'Chic n Fries', desc: 'Snack combo reward', pts: 240 }
+    const STAFF_PIN='0608', MAX_STAMPS=10, START_POINTS=10, PESO_STEP=10, PTS_PER_STEP=1;
+    const STAMP_KEY='dc_stamps_v1', PTS_KEY='dc_points_v1', DONE_KEY='dc_card_completed_v1';
+    let stamps=Number(localStorage.getItem(STAMP_KEY)||0), points=Number(localStorage.getItem(PTS_KEY)||0), cardCompleted=localStorage.getItem(DONE_KEY)==='1';
+    const CLAIM_ITEMS=[
+      {id:'p99_drink_snack',name:'Any ₱99 Drink or Snack',desc:'Caramel Macchiato, Spanish Latte, Fries, Poppers, Nachos',pts:150},
+      {id:'p99_silog',name:'Any ₱99 Silog Meal',desc:'Tapsilog, Hotsilog, Longsilog, Chicsilog, Tocilog, Spamsilog',pts:200},
+      {id:'chic_fries',name:'Chic n Fries',desc:'Snack combo reward',pts:240}
     ];
-
-    function getSeason(date = new Date()) {
-      const m = date.getMonth() + 1;
-      const d = date.getDate();
-      if (m === 12 && d >= 20 && d <= 30) return 'xmas';
-      if ((m === 12 && d === 31) || (m === 1 && d <= 3)) return 'ny';
-      return 'normal';
-    }
-
-    function startAmbientFx(season) {
-      const canvas = document.getElementById('fxCanvas');
-      const ctx = canvas.getContext('2d');
-      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-      resize();
-      window.addEventListener('resize', resize);
-
-      if (season === 'xmas') {
-        const flakes = Array.from({ length: 42 }, () => ({
-          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-          r: 1.8 + Math.random() * 2.8, vy: 0.7 + Math.random() * 1.4, vx: (Math.random() - 0.5) * 0.6
-        }));
-        (function drawSnow() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-          for (const f of flakes) {
-            f.x += f.vx; f.y += f.vy;
-            if (f.y > canvas.height) { f.y = -8; f.x = Math.random() * canvas.width; }
-            ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-          }
-          requestAnimationFrame(drawSnow);
-        })();
-      } else if (season === 'ny') {
-        const sparks = [];
-        const palette = ['#ffd166', '#f26a13', '#ff9f1c', '#ffffff', '#5eead4'];
-        function burst() {
-          const cx = Math.random() * canvas.width;
-          const cy = 60 + Math.random() * (canvas.height * 0.42);
-          const color = palette[Math.floor(Math.random() * palette.length)];
-          for (let i = 0; i < 24; i++) {
-            const angle = (Math.PI * 2 * i) / 24;
-            const speed = 1.4 + Math.random() * 2.8;
-            sparks.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 45 + Math.random() * 20, color });
-          }
-        }
-        burst();
-        setInterval(burst, 1500);
-        (function drawFireworks() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          for (let i = sparks.length - 1; i >= 0; i--) {
-            const s = sparks[i];
-            s.x += s.vx; s.y += s.vy; s.vy += 0.04; s.life -= 1;
-            ctx.globalAlpha = Math.max(0, s.life / 65);
-            ctx.fillStyle = s.color; ctx.fillRect(s.x, s.y, 3.5, 3.5);
-            if (s.life <= 0) sparks.splice(i, 1);
-          }
-          ctx.globalAlpha = 1;
-          requestAnimationFrame(drawFireworks);
-        })();
-      }
-    }
-
-    const season = getSeason();
-    const tag = document.getElementById('seasonTag');
-    if (season === 'xmas') { document.body.classList.add('season-xmas'); tag.textContent = 'Merry Christmas Cravers!🥳🫶🏻'; }
-    else if (season === 'ny') { document.body.classList.add('season-ny'); tag.textContent = 'Happy New Year Cravers!🥳'; }
-    else { tag.textContent = 'Lucena Counter Hub'; }
+    function getSeason(d=new Date()){const m=d.getMonth()+1,day=d.getDate();if(m===12&&day>=20&&day<=30)return'xmas';if((m===12&&day===31)||(m===1&&day<=3))return'ny';return'normal';}
+    function startAmbientFx(season){const c=document.getElementById('fxCanvas'),ctx=c.getContext('2d');const resize=()=>{c.width=innerWidth;c.height=innerHeight;};resize();addEventListener('resize',resize);if(season==='xmas'){const flakes=Array.from({length:42},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1.8+Math.random()*2.8,vy:.7+Math.random()*1.4,vx:(Math.random()-.5)*.6}));(function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,255,.75)';for(const f of flakes){f.x+=f.vx;f.y+=f.vy;if(f.y>c.height){f.y=-8;f.x=Math.random()*c.width;}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}requestAnimationFrame(draw);})();}}
+    const season=getSeason(), tag=document.getElementById('seasonTag');
+    if(season==='xmas'){document.body.classList.add('season-xmas');tag.textContent='Merry Christmas Cravers!🥳🫶🏻';}else if(season==='ny'){document.body.classList.add('season-ny');tag.textContent='Happy New Year Cravers!🥳';}else{tag.textContent='Lucena Counter Hub';}
     startAmbientFx(season);
-
-    const MENU = {
-      'Meals': {
-        sections: [
-          { title: 'Silog Meal (Garlic Rice, Egg, Pipino & Kamatis)', items: [
-            { name: 'Tapsilog', price: '₱99' }, { name: 'Hotsilog', price: '₱99' }, { name: 'Porksilog', price: '₱109' },
-            { name: 'Longsilog', price: '₱99' }, { name: 'Chicsilog', price: '₱99' }, { name: 'Tocilog', price: '₱99' },
-            { name: 'Bangsilog', price: '₱109' }, { name: 'Spamsilog', price: '₱99' }
-          ]},
-          { title: 'Build Your Own Silog', items: [
-            { name: 'Duo Silog', desc: 'Choose 2 ulam', price: '₱149' }, { name: 'Trio Silog', desc: 'Choose 3 ulam', price: '₱199' }
-          ]},
-          { title: 'Other Meals', items: [
-            { name: 'Wings w/ Rice', price: '₱119' }, { name: 'Chicken Poppers', price: '₱99' }, { name: 'Sisig w/ Rice', price: '₱110' }
-          ]}
-        ],
-        note: '<strong>Wings &amp; Chic Pop Flavors:</strong> Teriyaki, Garlic Parmesan, Chili Cheesy Cheese, Honey Garlic, BBQ, Sweet &amp; Chili, Soy Garlic.'
-      },
-      'Snacks & Platters': {
-        sections: [
-          { title: 'Snack Combos', items: [
-            { name: 'Mac n Chic', price: '₱156' }, { name: 'Chic n Fries', price: '₱149' }, { name: 'Mac n Chic Fries', price: '₱199' },
-            { name: 'Nachos (Regular)', price: '₱99' }, { name: 'Nachos Overload', price: '₱149' }
-          ]},
-          { title: 'Buldak', items: [
-            { name: 'Plain Buldak', price: '₱119' }, { name: 'Extreme Hot Buldak', price: '₱125' },
-            { name: 'Cheesy Buldak', price: '₱149' }, { name: 'Creamy Carbonara Buldak', price: '₱159' }
-          ]},
-          { title: 'Fries', items: [
-            { name: 'Plain Fries', price: '₱99' }, { name: 'Sour Cream Fries', price: '₱109' }, { name: 'BBQ Fries', price: '₱109' },
-            { name: 'Cheese Fries', price: '₱109' }, { name: 'Cheesy Sauce Fries', price: '₱129' }
-          ]},
-          { title: 'Burgers / Sandwich', items: [
-            { name: 'Burger', price: '₱75' }, { name: 'Cheeseburger', price: '₱89' }, { name: 'Double Cheeseburger', price: '₱125' },
-            { name: 'Burger Overload', price: '₱149' }, { name: 'Hotdog Sandwich', price: '₱79' }, { name: 'Hotdog Overload', price: '₱99' }
-          ]},
-          { title: 'Platters (2–3 Persons)', items: [
-            { name: 'Sisig', price: '₱139' }, { name: 'Wings (6pcs)', price: '₱219' }, { name: 'Wings (12pcs)', price: '₱419' }
-          ]},
-          { title: 'Extras', items: [
-            { name: 'Rice', price: '₱20' }, { name: 'Garlic Rice', price: '₱25' }, { name: 'Egg', price: '₱18' },
-            { name: 'Sliced Cheese', price: '₱18' }, { name: 'Chicken Toppings', price: '₱40' }
-          ]}
-        ]
-      },
-      'Drinks & Cafe': {
-        sections: [
-          { title: 'Iced Coffee', items: [
-            { name: 'Americano', price: '₱79' }, { name: 'Hazelnut Latte', price: '₱89' }, { name: 'Iced Latte', price: '₱89' },
-            { name: 'Iced Mocha', price: '₱89' }, { name: 'Caramel Macchiato', price: '₱99' }, { name: 'Caramel Latte', price: '₱99' },
-            { name: 'Vanilla Latte', price: '₱89' }, { name: 'Spanish Latte', price: '₱99' }, { name: 'Biscoff Latte', price: '₱119' }
-          ]},
-          { title: 'Non-Coffee', items: [
-            { name: 'Hot Chocolate', price: '₱79' }, { name: 'Iced Chocolate', price: '₱89' },
-            { name: 'Cookies & Cream Milk', price: '₱99' }, { name: 'Strawberry Latte', price: '₱99' }
-          ]},
-          { title: 'Fruity Drinks', items: [
-            { name: 'Water-Based', price: '₱69' }, { name: 'Soda-Based', price: '₱79' }, { name: 'Milk-Based', price: '₱89' }
-          ]},
-          { title: 'Frappe', items: [
-            { name: 'Biscoff Frappe', price: '₱148' }, { name: 'Chocolate Caramel Frappe', price: '₱134' }, { name: 'Biscoff Caramel Frappe', price: '₱152' }
-          ]}
-        ],
-        note: '<strong>Fruity Drink Flavors:</strong> Blueberry, Strawberry, Green Apple.'
-      }
-    };
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
-    }
-    function openSheet(title, html) {
-      document.getElementById('sheetTitle').textContent = title;
-      document.getElementById('sheetBody').innerHTML = html;
-      document.getElementById('backdrop').classList.add('open');
-    }
-    function closeSheet() { document.getElementById('backdrop').classList.remove('open'); }
-    function backdropClose(e) { if (e.target.id === 'backdrop') closeSheet(); }
-
-    function openMenu(activeCat = 'Meals') {
-      const cats = Object.keys(MENU);
-      const tabsHtml = cats.map(c => `<button class="tab ${c === activeCat ? 'active' : ''}" type="button" onclick="openMenu('${c}')">${c}</button>`).join('');
-      const catData = MENU[activeCat];
-      const sectionsHtml = catData.sections.map(sec => {
-        const rows = sec.items.map(item => `<div class="menu-row"><div><strong>${item.name}</strong>${item.desc ? `<small>${item.desc}</small>` : ''}</div><div class="price">${item.price}</div></div>`).join('');
-        return `<div class="sub-heading">${sec.title}</div>${rows}`;
-      }).join('');
-      const noteHtml = catData.note ? `<div class="flavor-box">${catData.note}</div>` : '';
-      openSheet('Daily.Cravings Menu', `<div class="tabs">${tabsHtml}</div><div>${sectionsHtml}${noteHtml}</div>`);
-    }
-
-    function openWifi() {
-      openSheet('Counter Wi-Fi 📶', `<p style="margin:12px 0 6px; font-weight:700;">Ask staff at counter</p><p style="margin:0; color:var(--muted); font-size:0.86rem; line-height:1.45;">For security and smooth connection, our crew shares the current Wi-Fi access directly upon request.</p>`);
-    }
-
-    function openSukiInfo() {
-      const status = cardCompleted ? 'YOU COMPLETED THIS ALREADY (Points Mode)' : `${stamps}/${MAX_STAMPS} stamps`;
-      openSheet('Loyalty Card 🎁', `<p style="margin:12px 0 8px; font-weight:700;">Status: ${status}</p><p style="margin:0 0 12px; color:var(--muted); font-size:0.86rem; line-height:1.45;">Complete 10/10 for a free drink + ${START_POINTS} starting pts. After completing, earn ${PTS_PER_STEP} pt per ₱${PESO_STEP}.</p><button class="btn btn-primary" style="width:100%; border:1px solid var(--line);" type="button" onclick="closeSheet(); document.getElementById('loyaltyCard').scrollIntoView({ behavior: 'smooth' });">Go to Loyalty Card</button>`);
-    }
-
-    function openClaimCatalog() {
-      if (!cardCompleted) {
-        openSheet('CLAIM 🎟️', `<p style="margin:14px 0 6px; font-size:0.9rem; line-height:1.5; color:var(--ink);">Please complete the Loyalty Card Stamps first before using the points and claiming. Thank you</p>`);
-        return;
-      }
-      const rows = CLAIM_ITEMS.map(item => {
-        const canClaim = points >= item.pts;
-        return `<div class="claim-row">
-          <div><strong>${item.name}</strong><small>${item.desc} · ${item.pts} pts</small></div>
-          <button class="claim-btn" type="button" ${canClaim ? '' : 'disabled'} onclick="claimItem('${item.id}')">${canClaim ? 'Claim' : 'Not enough pts'}</button>
-        </div>`;
-      }).join('');
-      openSheet('CLAIM Rewards 🎟️', `<p style="margin:10px 0 6px; font-size:0.84rem; color:var(--muted);">Your balance: <strong style="color:var(--ink);">${points} pts</strong></p><div>${rows}</div>`);
-    }
-
-    function claimItem(id) {
-      const item = CLAIM_ITEMS.find(x => x.id === id);
-      if (!item || !cardCompleted) return;
-      if (points < item.pts) return showToast(`Need ${item.pts - points} more pts.`);
-      const pin = prompt(`Enter Staff PIN to claim ${item.name} (${item.pts} pts):`);
-      if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
-      points -= item.pts;
-      render(false);
-      openClaimCatalog();
-      showToast(`${item.name} claimed! Remaining: ${points} pts`);
-    }
-
-    function launchConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-      const colors = ['#f26a13', '#ffd166', '#ffffff', '#ff9f1c', '#2ec4b6'];
-      const pieces = Array.from({ length: 95 }, () => ({
-        x: Math.random() * canvas.width, y: -20 - Math.random() * 140,
-        w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
-        vy: 2.5 + Math.random() * 4, vx: (Math.random() - 0.5) * 3,
-        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.22,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      }));
-      let frames = 0;
-      function tick() {
-        frames += 1; ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (const p of pieces) {
-          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
-        }
-        if (frames < 135) requestAnimationFrame(tick);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      tick();
-    }
-
-    function render(justCompleted = false) {
-      stamps = Math.max(0, Math.min(MAX_STAMPS, stamps));
-      points = Math.max(0, points);
-
-      localStorage.setItem(STAMP_KEY, String(stamps));
-      localStorage.setItem(PTS_KEY, String(points));
-      localStorage.setItem(DONE_KEY, cardCompleted ? '1' : '0');
-
-      document.getElementById('countText').textContent = cardCompleted ? '10 / 10 DONE' : `${stamps} / ${MAX_STAMPS}`;
-      document.getElementById('pointsText').textContent = `${points} pts`;
-
-      const box = document.getElementById('stampsBox');
-      box.innerHTML = '';
-      for (let i = 1; i <= MAX_STAMPS; i++) {
-        const active = cardCompleted || i <= stamps;
-        const el = document.createElement('div');
-        el.className = 'stamp' + (active ? ' done' : '');
-        el.textContent = i === MAX_STAMPS ? 'FREE' : String(i);
-        box.appendChild(el);
-      }
-
-      document.getElementById('loyaltyCard').classList.toggle('complete', cardCompleted);
-      document.getElementById('completedBadge').classList.toggle('show', cardCompleted);
-      document.getElementById('pointsBox').classList.toggle('locked', !cardCompleted);
-      document.getElementById('pointsLabel').textContent = cardCompleted
-        ? `POINTS MODE ACTIVE (₱${PESO_STEP} = ${PTS_PER_STEP} PT)`
-        : 'LOCKED (COMPLETE 10/10 FIRST)';
-
-      document.getElementById('addOrderPtsBtn').disabled = !cardCompleted;
-      document.getElementById('stampBtn').disabled = cardCompleted;
-      document.getElementById('claimCardBtn').disabled = cardCompleted || stamps < MAX_STAMPS;
-
-      if (cardCompleted && justCompleted) launchConfetti();
-    }
-
-    function addStamp() {
-      if (cardCompleted) return showToast('YOU COMPLETED THIS ALREADY.');
-      const pin = prompt('Enter Staff PIN:');
-      if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
-      if (stamps >= MAX_STAMPS) return showToast('10/10 na! Tap Complete 10/10.');
-      stamps += 1;
-      render(false);
-      showToast(stamps === MAX_STAMPS ? '10/10 complete! Tap Complete 10/10.' : `Stamp added (${stamps}/10)`);
-    }
-
-    function completeCard() {
-      if (cardCompleted) return showToast('YOU COMPLETED THIS ALREADY.');
-      if (stamps < MAX_STAMPS) return showToast(`Kulang pa ng ${MAX_STAMPS - stamps} stamp.`);
-      const pin = prompt('Enter Staff PIN to complete 10/10:');
-      if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
-      cardCompleted = true;
-      points += START_POINTS;
-      render(true);
-      showToast(`Free drink claimed! +${START_POINTS} pts unlocked.`);
-    }
-
-    function addOrderPoints() {
-      if (!cardCompleted) return showToast('Complete 10/10 muna bago mag-earn ng points.');
-      const pin = prompt('Enter Staff PIN:');
-      if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
-      const raw = prompt(`Enter order total in ₱ (₱${PESO_STEP} = ${PTS_PER_STEP} pt):`);
-      const amount = Number(raw);
-      if (!Number.isFinite(amount) || amount < PESO_STEP) return showToast(`Minimum ₱${PESO_STEP} para sa ${PTS_PER_STEP} pt.`);
-      const earned = Math.floor(amount / PESO_STEP) * PTS_PER_STEP;
-      points += earned;
-      render(false);
-      showToast(`+${earned} pts added (₱${amount})`);
-    }
-
-    render(false);
+    const MENU={'Meals':{sections:[{title:'Silog Meal',items:[{name:'Tapsilog',price:'₱99'},{name:'Hotsilog',price:'₱99'},{name:'Porksilog',price:'₱109'},{name:'Longsilog',price:'₱99'},{name:'Chicsilog',price:'₱99'},{name:'Tocilog',price:'₱99'},{name:'Bangsilog',price:'₱109'},{name:'Spamsilog',price:'₱99'}]},{title:'Other Meals',items:[{name:'Wings w/ Rice',price:'₱119'},{name:'Chicken Poppers',price:'₱99'},{name:'Sisig w/ Rice',price:'₱110'}]}]},'Snacks & Platters':{sections:[{title:'Snack Combos',items:[{name:'Mac n Chic',price:'₱156'},{name:'Chic n Fries',price:'₱149'},{name:'Mac n Chic Fries',price:'₱199'},{name:'Nachos (Regular)',price:'₱99'},{name:'Nachos Overload',price:'₱149'}]}]},'Drinks & Cafe':{sections:[{title:'Iced Coffee',items:[{name:'Americano',price:'₱79'},{name:'Caramel Macchiato',price:'₱99'},{name:'Spanish Latte',price:'₱99'},{name:'Biscoff Latte',price:'₱119'}]}]}};
+    function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove('show'),2400);}
+    function openSheet(title,html){document.getElementById('sheetTitle').textContent=title;document.getElementById('sheetBody').innerHTML=html;document.getElementById('backdrop').classList.add('open');}
+    function closeSheet(){document.getElementById('backdrop').classList.remove('open');}
+    function backdropClose(e){if(e.target.id==='backdrop')closeSheet();}
+    function openMenu(active='Meals'){const cats=Object.keys(MENU);const tabs=cats.map(c=>`<button class="tab ${c===active?'active':''}" type="button" onclick="openMenu('${c}')">${c}</button>`).join('');const body=MENU[active].sections.map(s=>`<div class="sub-heading">${s.title}</div>`+s.items.map(i=>`<div class="menu-row"><div><strong>${i.name}</strong></div><div class="price">${i.price}</div></div>`).join('')).join('');openSheet('Daily.Cravings Menu',`<div class="tabs">${tabs}</div><div>${body}</div>`);}
+    function openWifi(){openSheet('Counter Wi-Fi 📶','<p style="margin:12px 0 6px;font-weight:700;">Ask staff at counter</p><p style="margin:0;color:var(--muted);font-size:.86rem;">For security and smooth connection, our crew shares the current Wi-Fi access directly upon request.</p>');}
+    function openSukiInfo(){const status=cardCompleted?'YOU COMPLETED THIS ALREADY (Points Mode)':`${stamps}/${MAX_STAMPS} stamps`;openSheet('Loyalty Card 🎁',`<p style="margin:12px 0 8px;font-weight:700;">Status: ${status}</p><p style="margin:0 0 12px;color:var(--muted);font-size:.86rem;">Complete 10/10 for a free drink + ${START_POINTS} starting pts. After completing, earn ${PTS_PER_STEP} pt per ₱${PESO_STEP}.</p>`);}
+    function openClaimCatalog(){if(!cardCompleted){openSheet('CLAIM 🎟️','<p style="margin:14px 0 6px;font-size:.9rem;line-height:1.5;">Please complete the Loyalty Card Stamps first before using the points and claiming. Thank you</p>');return;}const rows=CLAIM_ITEMS.map(i=>`<div class="claim-row"><div><strong>${i.name}</strong><small>${i.desc} · ${i.pts} pts</small></div><button class="claim-btn" type="button" ${points>=i.pts?'':'disabled'} onclick="claimItem('${i.id}')">${points>=i.pts?'Claim':'Not enough pts'}</button></div>`).join('');openSheet('CLAIM Rewards 🎟️',`<p style="margin:10px 0 6px;font-size:.84rem;color:var(--muted);">Your balance: <strong style="color:var(--ink);">${points} pts</strong></p><div>${rows}</div>`);}
+    function claimItem(id){const item=CLAIM_ITEMS.find(x=>x.id===id);if(!item||!cardCompleted||points<item.pts)return;const pin=prompt(`Enter Staff PIN to claim ${item.name} (${item.pts} pts):`);if(pin!==STAFF_PIN)return showToast('Invalid PIN.');points-=item.pts;render();openClaimCatalog();showToast(`${item.name} claimed! Remaining: ${points} pts`);}
+    function render(){stamps=Math.max(0,Math.min(MAX_STAMPS,stamps));points=Math.max(0,points);localStorage.setItem(STAMP_KEY,String(stamps));localStorage.setItem(PTS_KEY,String(points));localStorage.setItem(DONE_KEY,cardCompleted?'1':'0');document.getElementById('countText').textContent=cardCompleted?'10 / 10 DONE':`${stamps} / ${MAX_STAMPS}`;document.getElementById('pointsText').textContent=`${points} pts`;const box=document.getElementById('stampsBox');box.innerHTML='';for(let i=1;i<=MAX_STAMPS;i++){const el=document.createElement('div');el.className='stamp'+((cardCompleted||i<=stamps)?' done':'');el.textContent=i===MAX_STAMPS?'FREE':String(i);box.appendChild(el);}document.getElementById('completedBadge').classList.toggle('show',cardCompleted);document.getElementById('pointsBox').classList.toggle('locked',!cardCompleted);document.getElementById('pointsLabel').textContent=cardCompleted?`POINTS MODE ACTIVE (₱${PESO_STEP} = ${PTS_PER_STEP} PT)`:'LOCKED (COMPLETE 10/10 FIRST)';document.getElementById('addOrderPtsBtn').disabled=!cardCompleted;document.getElementById('stampBtn').disabled=cardCompleted;document.getElementById('claimCardBtn').disabled=cardCompleted||stamps<MAX_STAMPS;}
+    function addStamp(){if(cardCompleted)return;const pin=prompt('Enter Staff PIN:');if(pin!==STAFF_PIN)return showToast('Invalid PIN.');if(stamps<MAX_STAMPS){stamps++;render();showToast(`Stamp added (${stamps}/10)`);}}
+    function completeCard(){if(cardCompleted||stamps<MAX_STAMPS)return;const pin=prompt('Enter Staff PIN to complete 10/10:');if(pin!==STAFF_PIN)return showToast('Invalid PIN.');cardCompleted=true;points+=START_POINTS;render();showToast(`Free drink claimed! +${START_POINTS} pts unlocked.`);}
+    function addOrderPoints(){if(!cardCompleted)return;const pin=prompt('Enter Staff PIN:');if(pin!==STAFF_PIN)return showToast('Invalid PIN.');const amount=Number(prompt(`Enter order total in ₱ (₱${PESO_STEP} = ${PTS_PER_STEP} pt):`));if(!Number.isFinite(amount)||amount<PESO_STEP)return showToast(`Minimum ₱${PESO_STEP}.`);const earned=Math.floor(amount/PESO_STEP)*PTS_PER_STEP;points+=earned;render();showToast(`+${earned} pts added (₱${amount})`);}
+    render();
   </script>
 </body>
 </html>
