@@ -153,7 +153,7 @@
     .menu-row strong, .claim-row strong { display: block; font-size: 0.9rem; }
     .menu-row small, .claim-row small { color: var(--muted); font-size: 0.77rem; display: block; }
     .price { font-weight: 800; color: var(--orange-dark); white-space: nowrap; font-size: 0.88rem; }
-    .claim-btn { border: 0; border-radius: 9px; padding: 8px 12px; font-weight: 800; font-size: 0.78rem; background: var(--orange); color: #fff; cursor: pointer; }
+    .claim-btn { border: 0; border-radius: 9px; padding: 8px 12px; font-weight: 800; font-size: 0.78rem; background: var(--orange); color: #fff; cursor: pointer; white-space: nowrap; }
     .claim-btn:disabled { background: #d6cec4; color: #6e645b; cursor: not-allowed; }
     .flavor-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--orange-soft); border: 1px solid rgba(242, 106, 19, 0.22); font-size: 0.8rem; line-height: 1.45; }
 
@@ -198,7 +198,7 @@
       </a>
       <button class="tile" type="button" onclick="openSukiInfo()">
         <div class="tile-top"><span class="badge">🎁</span><span class="arrow">↓</span></div>
-        <strong>Suki Card</strong>
+        <strong>Loyalty Card</strong>
         <span>10/10 = free drink + 10 pts</span>
       </button>
       <button class="tile span-2" type="button" onclick="openClaimCatalog()">
@@ -236,7 +236,7 @@
         <button class="btn btn-primary" id="stampBtn" type="button" onclick="addStamp()">+ Staff Stamp</button>
         <button class="btn btn-ghost" id="claimCardBtn" type="button" onclick="completeCard()">Complete 10/10</button>
       </div>
-      <p class="note">Naka save lamang ito sa browser, I-Add to Home Screen para hindi mawala ang progress.</p>
+      <p class="note">Naka save lang po ito sa inyong Browser App, para hindi mawala ang progress I-Add to Home Screen po. Salamat!☺️</p>
     </section>
 
     <footer class="store-info" aria-label="Store details">
@@ -341,8 +341,8 @@
 
     const season = getSeason();
     const tag = document.getElementById('seasonTag');
-    if (season === 'xmas') { document.body.classList.add('season-xmas'); tag.textContent = 'Merry Christmas · Suki Hub'; }
-    else if (season === 'ny') { document.body.classList.add('season-ny'); tag.textContent = 'Happy New Year · Suki Hub'; }
+    if (season === 'xmas') { document.body.classList.add('season-xmas'); tag.textContent = 'Merry Christmas Cravers!🥳🫶🏻'; }
+    else if (season === 'ny') { document.body.classList.add('season-ny'); tag.textContent = 'Happy New Year Cravers!🥳'; }
     else { tag.textContent = 'Lucena Counter Hub'; }
     startAmbientFx(season);
 
@@ -417,7 +417,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2500);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
     }
     function openSheet(title, html) {
       document.getElementById('sheetTitle').textContent = title;
@@ -445,19 +445,19 @@
 
     function openSukiInfo() {
       const status = cardCompleted ? 'YOU COMPLETED THIS ALREADY (Points Mode)' : `${stamps}/${MAX_STAMPS} stamps`;
-      openSheet('Suki Card 🎁', `<p style="margin:12px 0 8px; font-weight:700;">Status: ${status}</p><p style="margin:0 0 12px; color:var(--muted); font-size:0.86rem; line-height:1.45;">Complete 10/10 for a free drink + ${START_POINTS} starting pts. After completing, earn ${PTS_PER_STEP} pt per ₱${PESO_STEP}.</p><button class="btn btn-primary" style="width:100%; border:1px solid var(--line);" type="button" onclick="closeSheet(); document.getElementById('loyaltyCard').scrollIntoView({ behavior: 'smooth' });">Go to Stamp Card</button>`);
+      openSheet('Loyalty Card 🎁', `<p style="margin:12px 0 8px; font-weight:700;">Status: ${status}</p><p style="margin:0 0 12px; color:var(--muted); font-size:0.86rem; line-height:1.45;">Complete 10/10 for a free drink + ${START_POINTS} starting pts. After completing, earn ${PTS_PER_STEP} pt per ₱${PESO_STEP}.</p><button class="btn btn-primary" style="width:100%; border:1px solid var(--line);" type="button" onclick="closeSheet(); document.getElementById('loyaltyCard').scrollIntoView({ behavior: 'smooth' });">Go to Loyalty Card</button>`);
     }
 
     function openClaimCatalog() {
       if (!cardCompleted) {
-        openSheet('CLAIM 🎟️', `<p style="margin:12px 0 8px; font-weight:700;">Locked pa ang Points Claim</p><p style="margin:0; color:var(--muted); font-size:0.86rem; line-height:1.45;">Kailangan munang makumpleto ang 10/10 stamp card para ma-unlock ang ${START_POINTS} starting pts at rewards.</p>`);
+        openSheet('CLAIM 🎟️', `<p style="margin:14px 0 6px; font-size:0.9rem; line-height:1.5; color:var(--ink);">Please complete the Loyalty Card Stamps first before using the points and claiming. Thank you</p>`);
         return;
       }
       const rows = CLAIM_ITEMS.map(item => {
         const canClaim = points >= item.pts;
         return `<div class="claim-row">
           <div><strong>${item.name}</strong><small>${item.desc} · ${item.pts} pts</small></div>
-          <button class="claim-btn" type="button" ${canClaim ? '' : 'disabled'} onclick="claimItem('${item.id}')">${canClaim ? 'Claim' : 'Kulang'}</button>
+          <button class="claim-btn" type="button" ${canClaim ? '' : 'disabled'} onclick="claimItem('${item.id}')">${canClaim ? 'Claim' : 'Not enough pts'}</button>
         </div>`;
       }).join('');
       openSheet('CLAIM Rewards 🎟️', `<p style="margin:10px 0 6px; font-size:0.84rem; color:var(--muted);">Your balance: <strong style="color:var(--ink);">${points} pts</strong></p><div>${rows}</div>`);
@@ -466,7 +466,7 @@
     function claimItem(id) {
       const item = CLAIM_ITEMS.find(x => x.id === id);
       if (!item || !cardCompleted) return;
-      if (points < item.pts) return showToast(`Kulang pa ng ${item.pts - points} pts.`);
+      if (points < item.pts) return showToast(`Need ${item.pts - points} more pts.`);
       const pin = prompt(`Enter Staff PIN to claim ${item.name} (${item.pts} pts):`);
       if (pin !== STAFF_PIN) return showToast('Invalid PIN.');
       points -= item.pts;
